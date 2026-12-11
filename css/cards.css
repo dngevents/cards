@@ -38,5 +38,5 @@
 .card.back .s{font-size:11px;letter-spacing:3px;color:#d9b45a;margin-bottom:46px}
 .card.back .q{font-size:64px;color:#d9b45a;opacity:.5;font-weight:800}
 /* Skalierung: --k = Faktor (1 = 420x630) */
-.cw{--k:.48;width:calc(420px*var(--k));height:calc(630px*var(--k));position:relative;flex:none}
-.cw>.card{position:absolute;top:0;left:0;transform:scale(var(--k));transform-origin:top left}
+.cw{width:calc(420px*var(--k,.48));height:calc(630px*var(--k,.48));position:relative;flex:none}
+.cw>.card{position:absolute;top:0;left:0;transform:scale(var(--k,.48));transform-origin:top left}

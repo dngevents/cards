@@ -76,27 +76,44 @@ async function viewCollection(login) {
 
   let html = "";
   if (!owner) {
-    html += `<div class="login"><h2 style="margin-top:0">Deine Atlantis-Sammlung</h2><p class="muted">Logge dich mit Twitch ein, um deine Karten zu sehen. Karten ziehst du im Stream mit Kanalpunkten, Bits oder Sub-Geschenken.</p><button class="btn" id="login2">Mit Twitch einloggen</button></div>`;
+    html += `<div class="login"><h2 style="margin-top:0">Deine Atlantis-Sammlung</h2><p class="muted">Logge dich mit Twitch ein, um deine Karten zu sehen. Karten ziehst du im Stream mit Kanalpunkten, Bits oder Sub-Geschenken.</p><button class="btn" data-login>Mit Twitch einloggen</button></div>`;
   } else {
     html += `<h2>${own ? "Meine Sammlung" : "Sammlung von " + esc(owner.display_name)}</h2>
       <div class="stats"><div class="stat"><b>${owned.length} / ${data.cards.filter((c) => !c.secret && c.tier < 5).length}</b><span>verschiedene Karten</span></div>
       <div class="stat"><b>${total}</b><span>Karten insgesamt</span></div>
-      ${[1, 2, 3, 4].map((t) => `<div class="stat"><b>${visible.filter((c) => c.tier === t && coll[c.id]).length}</b><span>${TIERS[t]}</span></div>`).join("")}</div>`;
+      ${[1, 2, 3, 4, 5].map((t) => `<div class="stat"><b>${visible.filter((c) => c.tier === t && coll[c.id]).length}</b><span>${TIERS[t]}</span></div>`).join("")}</div>`;
     if (own) {
       html += `<h2>Aufwerten</h2><div class="upg">${[1, 2, 3].map((t) => `<div><b>${TIERS[t]} → ${TIERS[t + 1]}</b><p>${dupes(t)} Doppelte · 5 Doppelte ergeben 1 zufällige ${TIERS[t + 1]}-Karte. Deine erste Karte jeder Person bleibt.</p><button class="btn green" data-up="${t}" ${dupes(t) < 5 ? "disabled" : ""}>Aufwerten</button></div>`).join("")}</div>`;
     }
   }
-  html += `<div class="tabs">${["Alle", 1, 2, 3, 4].map((t, i) => `<button data-t="${i ? t : 0}" class="${i ? "" : "on"}">${i ? TIERS[t] : "Alle"}</button>`).join("")}</div><div class="grid" id="grid"></div>`;
+  html += `<div class="tabs">${["Alle", 1, 2, 3, 4, 5].map((t, i) => `<button data-t="${i ? t : 0}" class="${i ? "" : "on"}">${i ? TIERS[t] : "Alle"}</button>`).join("")}</div><div class="grid" id="grid"></div>`;
   $("#view").innerHTML = html;
-  $("#login2")?.addEventListener("click", login);
 
+  const slot = (c) => {
+    const n = coll[c.id] || 0;
+    const p = data.persons[c.person_id];
+    return `<div class="slot ${n ? "" : "missing"}" data-id="${c.id}"><div class="cw">${n ? cardHTML(c) : backHTML()}</div>${n > 1 ? `<span class="cnt">×${n}</span>` : ""}<div class="lbl">${n ? esc(p?.name || c.title) : "???"} · ${TIERS[c.tier]}</div></div>`;
+  };
+  const uniqueBlock = () => {
+    const u = visible.filter((c) => c.tier === 5);
+    return `<h3 class="sec">Unique</h3><p class="muted">Einzigartige Karten, die es nur ein einziges Mal gibt (z. B. für Dreizack-Sieger) oder die geheim sind.</p>
+      <div class="row4">${u.map(slot).join("")}<div class="slot missing"><div class="cw">${backHTML()}</div><div class="lbl">Trident Champion · bald</div></div></div>`;
+  };
   const draw = (t) => {
-    const list = visible.filter((c) => !t || c.tier === t).sort((a, b) => a.tier - b.tier || (data.persons[a.person_id]?.nr ?? 99) - (data.persons[b.person_id]?.nr ?? 99));
-    $("#grid").innerHTML = list.map((c) => {
-      const n = coll[c.id] || 0;
-      const p = data.persons[c.person_id];
-      return `<div class="slot ${n ? "" : "missing"}" data-id="${c.id}"><div class="cw">${n ? cardHTML(c) : backHTML()}</div>${n > 1 ? `<span class="cnt">×${n}</span>` : ""}<div class="lbl">${n ? esc(p?.name || c.title) : "???"} · ${TIERS[c.tier]}</div></div>`;
-    }).join("");
+    const nr = (c) => data.persons[c.person_id]?.nr ?? 99;
+    if (!t) {
+      const people = Object.values(data.persons).filter((p) => p.active !== false).sort((a, b) => a.nr - b.nr);
+      $("#grid").innerHTML = people.map((p) => {
+        const row = [1, 2, 3, 4].map((tt) => visible.find((c) => c.person_id === p.id && c.tier === tt)).filter(Boolean);
+        const known = row.some((c) => coll[c.id]);
+        return `<div class="prow"><div class="pname">${known ? esc(p.name) : "???"}</div><div class="row4">${row.map(slot).join("")}</div></div>`;
+      }).join("") + uniqueBlock();
+      $("#grid").className = "rows";
+      return;
+    }
+    $("#grid").className = "grid";
+    if (t === 5) { $("#grid").className = "rows"; $("#grid").innerHTML = uniqueBlock(); return; }
+    $("#grid").innerHTML = visible.filter((c) => c.tier === t).sort((a, b) => nr(a) - nr(b)).map(slot).join("");
   };
   draw(0);
   document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
@@ -161,5 +178,6 @@ async function init() {
   if (location.hash.startsWith("#access_token")) history.replaceState(null, "", location.pathname);
   await route();
 }
+document.addEventListener("click", (e) => { if (e.target.closest("[data-login]")) login(); });
 addEventListener("hashchange", () => { if (!location.hash.startsWith("#access_token")) route(); });
 init();
