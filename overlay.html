@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Daedal Cards – OBS-Overlay</title>
+<!-- OBS: Browserquelle 1920x1080, URL https://cards.daedalcraft.com/overlay.html
+     Optionen: ?size=0.85 (Kartengrösse)  &pos=right|left|center  &hold=7 (Sekunden)  &test=1 (Probekarte) -->
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/cards.css">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden;width:100vw;height:100vh;font-family:Rubik,system-ui,sans-serif}
+#stage{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:30px}
+#stage.center{left:50%;transform:translate(-50%,-50%)}#stage.right{right:70px}#stage.left{left:70px}
+.flip{perspective:1600px;opacity:0;transform:translateY(60px) scale(.85);transition:opacity .5s,transform .6s cubic-bezier(.2,1.4,.4,1)}
+.flip.show{opacity:1;transform:none}
+.flip.out{opacity:0;transform:translateY(-40px) scale(.9);transition:opacity .6s,transform .6s}
+.inner{position:relative;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.4,.2,.2,1)}
+.inner.turn{transform:rotateY(180deg)}
+.face{backface-visibility:hidden}
+.face.front{position:absolute;inset:0;transform:rotateY(180deg)}
+.who{opacity:0;transition:opacity .5s;background:rgba(18,18,24,.88);border:2px solid var(--c,#e040fb);color:#fff;padding:10px 22px;border-radius:14px;font-size:26px;font-weight:600;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.who.show{opacity:1}.who small{display:block;font-size:17px;color:#d6c3ff;font-weight:400}
+.burst{position:absolute;inset:-60px;pointer-events:none;border-radius:50%;background:radial-gradient(circle,var(--c,#fff) 0%,transparent 65%);opacity:0;z-index:-1}
+.burst.go{animation:burst 1.4s ease-out}
+@keyframes burst{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}
+</style></head>
+<body><div id="stage"></div>
+<script src="js/vendor/supabase-2.120.0.js"></script>
+<script type="module">
+import { SUPABASE_URL, SUPABASE_KEY } from "./js/config.js";
+import { TIERS, esc, cardHTML, backHTML } from "./js/render.js";
+const q = new URLSearchParams(location.search);
+const K = +(q.get("size") || 0.85), HOLD = +(q.get("hold") || 7) * 1000;
+const stage = document.getElementById("stage");
+stage.className = q.get("pos") || "center";
+const COLORS = { 1: "#aab1bb", 2: "#4f8ef0", 3: "#a970ff", 4: "#ffad4a", 5: "#5fffe0" };
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const data = { persons: {}, stats: {}, cards: {} };
+async function load() {
+  const [p, c] = await Promise.all([sb.from("persons").select("*"), sb.from("cards").select("*")]);
+  for (const x of p.data || []) data.persons[x.id] = x;
+  for (const x of c.data || []) data.cards[x.id] = x;
+  const logins = Object.values(data.persons).map((x) => x.twitch_login).filter(Boolean);
+  if (logins.length) {
+    const v = await sb.from("viewers").select("login, viewer_stats(*)").in("login", logins);
+    for (const r of v.data || []) data.stats[r.login] = r.viewer_stats;
+  }
+}
+
+const queue = []; let busy = false; const done = new Set();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function show(d) {
+  const card = data.cards[d.card_id];
+  if (!card) return;
+  const v = (await sb.from("viewers").select("display_name").eq("twitch_id", d.twitch_id).maybeSingle()).data;
+  const col = COLORS[card.tier];
+  const label = card.person_id ? data.persons[card.person_id]?.name : card.title;
+  stage.innerHTML = `<div class="flip" style="--c:${col}"><div class="burst"></div><div class="inner"><div class="face cw" style="--k:${K}">${backHTML()}</div><div class="face front cw" style="--k:${K}">${cardHTML(card, data)}</div></div></div>
+    <div class="who" style="--c:${col}">${esc(v?.display_name || "Jemand")} zieht <b>${esc(label)}</b><small>${TIERS[card.tier]}${d.bumped ? " · ✨ Glückstreffer!" : ""}${d.is_new ? " · NEU" : ""}${d.source === "upgrade" ? " · aufgewertet" : ""}</small></div>`;
+  const flip = stage.querySelector(".flip");
+  await sleep(50); flip.classList.add("show");
+  await sleep(1200); stage.querySelector(".inner").classList.add("turn");
+  await sleep(500); stage.querySelector(".burst").classList.add("go"); stage.querySelector(".who").classList.add("show");
+  await sleep(HOLD);
+  flip.classList.add("out"); stage.querySelector(".who").classList.remove("show");
+  await sleep(800); stage.innerHTML = "";
+}
+
+async function pump() {
+  if (busy) return; busy = true;
+  while (queue.length) { try { await show(queue.shift()); } catch (e) { console.error(e); } await sleep(400); }
+  busy = false;
+}
+function push(d) {
+  if (!d || done.has(d.id) || d.source === "event") return;
+  done.add(d.id); queue.push(d); pump();
+}
+
+await load();
+if (q.get("test")) {
+  const any = Object.values(data.cards).find((c) => c.tier === +(q.get("test")) ) || Object.values(data.cards)[0];
+  push({ id: -1, card_id: any.id, twitch_id: "0", bumped: true, is_new: true, source: "test" });
+}
+// Live über Realtime, dazu alle 10 s als Sicherheitsnetz abfragen
+let since = new Date().toISOString();
+sb.channel("draws").on("postgres_changes", { event: "INSERT", schema: "public", table: "draws" }, (p) => push(p.new)).subscribe();
+setInterval(async () => {
+  const r = await sb.from("draws").select("*").gt("created_at", since).order("id");
+  for (const d of r.data || []) { push(d); since = d.created_at; }
+}, 10000);
+// neue Karten (z. B. finale Bilder) stündlich nachladen
+setInterval(load, 3600_000);
+</script></body></html>
