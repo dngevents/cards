@@ -1,0 +1,796 @@
+{
+ "persons": [
+  {
+   "id": "giin",
+   "nr": 0,
+   "name": "Giin",
+   "subtitle": "The Choco Siren"
+  },
+  {
+   "id": "homer",
+   "nr": 1,
+   "name": "Homer",
+   "subtitle": "Baumeister"
+  },
+  {
+   "id": "coll",
+   "nr": 2,
+   "name": "coll",
+   "subtitle": null
+  },
+  {
+   "id": "mopfen",
+   "nr": 3,
+   "name": "Mopfen",
+   "subtitle": null
+  },
+  {
+   "id": "magellan",
+   "nr": 4,
+   "name": "Magellan",
+   "subtitle": null
+  },
+  {
+   "id": "daedal-junior",
+   "nr": 5,
+   "name": "Daedal Junior",
+   "subtitle": null
+  },
+  {
+   "id": "mini-daedal",
+   "nr": 6,
+   "name": "Mini Daedal",
+   "subtitle": null
+  },
+  {
+   "id": "der-patenonkel",
+   "nr": 7,
+   "name": "der_patenonkel",
+   "subtitle": null
+  },
+  {
+   "id": "mini-daedaline",
+   "nr": 8,
+   "name": "Mini Daedaline",
+   "subtitle": null
+  },
+  {
+   "id": "aaron",
+   "nr": 9,
+   "name": "Aaron",
+   "subtitle": null
+  },
+  {
+   "id": "fenris",
+   "nr": 10,
+   "name": "Fenris",
+   "subtitle": "In Erinnerung"
+  },
+  {
+   "id": "iamnevergrowingup",
+   "nr": 11,
+   "name": "Mr. & Mrs Iamnevergrowingup",
+   "subtitle": null
+  },
+  {
+   "id": "janus",
+   "nr": 12,
+   "name": "Janus aka iOser100",
+   "subtitle": "Lieblingshippo, Bienenmann"
+  },
+  {
+   "id": "kalimero",
+   "nr": 13,
+   "name": "Kalimero",
+   "subtitle": null
+  },
+  {
+   "id": "mizzard",
+   "nr": 14,
+   "name": "Mizzard",
+   "subtitle": null
+  },
+  {
+   "id": "gladdy",
+   "nr": 15,
+   "name": "Gladdy",
+   "subtitle": "Servermami"
+  },
+  {
+   "id": "flo",
+   "nr": 16,
+   "name": "Flo",
+   "subtitle": null
+  },
+  {
+   "id": "tom",
+   "nr": 17,
+   "name": "Tom",
+   "subtitle": null
+  },
+  {
+   "id": "oschi",
+   "nr": 18,
+   "name": "Oschi",
+   "subtitle": "Steakbuddy"
+  },
+  {
+   "id": "clym",
+   "nr": 19,
+   "name": "Clym",
+   "subtitle": null
+  },
+  {
+   "id": "thejocraft",
+   "nr": 20,
+   "name": "TheJoCraft",
+   "subtitle": null
+  },
+  {
+   "id": "krizz",
+   "nr": 21,
+   "name": "Krizz",
+   "subtitle": null
+  },
+  {
+   "id": "space",
+   "nr": 22,
+   "name": "Space",
+   "subtitle": null
+  },
+  {
+   "id": "ghostmoon",
+   "nr": 23,
+   "name": "Ghostmoon",
+   "subtitle": null
+  },
+  {
+   "id": "jojocgo",
+   "nr": 24,
+   "name": "jojocgo",
+   "subtitle": null
+  },
+  {
+   "id": "skika",
+   "nr": 25,
+   "name": "skika",
+   "subtitle": "Duckboss"
+  }
+ ],
+ "cards": [
+  {
+   "id": "giin-1",
+   "person_id": "giin",
+   "tier": 1,
+   "image": "img/cards/giin-1.jpg"
+  },
+  {
+   "id": "giin-2",
+   "person_id": "giin",
+   "tier": 2,
+   "image": "img/cards/giin-2.jpg"
+  },
+  {
+   "id": "giin-3",
+   "person_id": "giin",
+   "tier": 3,
+   "image": "img/cards/giin-3.jpg"
+  },
+  {
+   "id": "giin-4",
+   "person_id": "giin",
+   "tier": 4,
+   "image": "img/cards/giin-4.jpg"
+  },
+  {
+   "id": "homer-1",
+   "person_id": "homer",
+   "tier": 1,
+   "image": "img/cards/homer-1.jpg"
+  },
+  {
+   "id": "homer-2",
+   "person_id": "homer",
+   "tier": 2,
+   "image": "img/cards/homer-2.jpg"
+  },
+  {
+   "id": "homer-3",
+   "person_id": "homer",
+   "tier": 3,
+   "image": "img/cards/homer-3.jpg"
+  },
+  {
+   "id": "homer-4",
+   "person_id": "homer",
+   "tier": 4,
+   "image": "img/cards/homer-4.jpg"
+  },
+  {
+   "id": "coll-1",
+   "person_id": "coll",
+   "tier": 1,
+   "image": "img/cards/coll-1.jpg"
+  },
+  {
+   "id": "coll-2",
+   "person_id": "coll",
+   "tier": 2,
+   "image": "img/cards/coll-2.jpg"
+  },
+  {
+   "id": "coll-3",
+   "person_id": "coll",
+   "tier": 3,
+   "image": "img/cards/coll-3.jpg"
+  },
+  {
+   "id": "coll-4",
+   "person_id": "coll",
+   "tier": 4,
+   "image": "img/cards/coll-4.jpg"
+  },
+  {
+   "id": "mopfen-1",
+   "person_id": "mopfen",
+   "tier": 1,
+   "image": "img/cards/mopfen-1.jpg"
+  },
+  {
+   "id": "mopfen-2",
+   "person_id": "mopfen",
+   "tier": 2,
+   "image": "img/cards/mopfen-2.jpg"
+  },
+  {
+   "id": "mopfen-3",
+   "person_id": "mopfen",
+   "tier": 3,
+   "image": "img/cards/mopfen-3.jpg"
+  },
+  {
+   "id": "mopfen-4",
+   "person_id": "mopfen",
+   "tier": 4,
+   "image": "img/cards/mopfen-4.jpg"
+  },
+  {
+   "id": "magellan-1",
+   "person_id": "magellan",
+   "tier": 1,
+   "image": "img/cards/magellan-1.jpg"
+  },
+  {
+   "id": "magellan-2",
+   "person_id": "magellan",
+   "tier": 2,
+   "image": "img/cards/magellan-2.jpg"
+  },
+  {
+   "id": "magellan-3",
+   "person_id": "magellan",
+   "tier": 3,
+   "image": "img/cards/magellan-3.jpg"
+  },
+  {
+   "id": "magellan-4",
+   "person_id": "magellan",
+   "tier": 4,
+   "image": "img/cards/magellan-4.jpg"
+  },
+  {
+   "id": "daedal-junior-1",
+   "person_id": "daedal-junior",
+   "tier": 1,
+   "image": "img/cards/daedal-junior-1.jpg"
+  },
+  {
+   "id": "daedal-junior-2",
+   "person_id": "daedal-junior",
+   "tier": 2,
+   "image": "img/cards/daedal-junior-2.jpg"
+  },
+  {
+   "id": "daedal-junior-3",
+   "person_id": "daedal-junior",
+   "tier": 3,
+   "image": "img/cards/daedal-junior-3.jpg"
+  },
+  {
+   "id": "daedal-junior-4",
+   "person_id": "daedal-junior",
+   "tier": 4,
+   "image": "img/cards/daedal-junior-4.jpg"
+  },
+  {
+   "id": "mini-daedal-1",
+   "person_id": "mini-daedal",
+   "tier": 1,
+   "image": "img/cards/mini-daedal-1.jpg"
+  },
+  {
+   "id": "mini-daedal-2",
+   "person_id": "mini-daedal",
+   "tier": 2,
+   "image": "img/cards/mini-daedal-2.jpg"
+  },
+  {
+   "id": "mini-daedal-3",
+   "person_id": "mini-daedal",
+   "tier": 3,
+   "image": "img/cards/mini-daedal-3.jpg"
+  },
+  {
+   "id": "mini-daedal-4",
+   "person_id": "mini-daedal",
+   "tier": 4,
+   "image": "img/cards/mini-daedal-4.jpg"
+  },
+  {
+   "id": "der-patenonkel-1",
+   "person_id": "der-patenonkel",
+   "tier": 1,
+   "image": "img/cards/der-patenonkel-1.jpg"
+  },
+  {
+   "id": "der-patenonkel-2",
+   "person_id": "der-patenonkel",
+   "tier": 2,
+   "image": "img/cards/der-patenonkel-2.jpg"
+  },
+  {
+   "id": "der-patenonkel-3",
+   "person_id": "der-patenonkel",
+   "tier": 3,
+   "image": "img/cards/der-patenonkel-3.jpg"
+  },
+  {
+   "id": "der-patenonkel-4",
+   "person_id": "der-patenonkel",
+   "tier": 4,
+   "image": "img/cards/der-patenonkel-4.jpg"
+  },
+  {
+   "id": "mini-daedaline-1",
+   "person_id": "mini-daedaline",
+   "tier": 1,
+   "image": "img/cards/mini-daedaline-1.jpg"
+  },
+  {
+   "id": "mini-daedaline-2",
+   "person_id": "mini-daedaline",
+   "tier": 2,
+   "image": "img/cards/mini-daedaline-2.jpg"
+  },
+  {
+   "id": "mini-daedaline-3",
+   "person_id": "mini-daedaline",
+   "tier": 3,
+   "image": "img/cards/mini-daedaline-3.jpg"
+  },
+  {
+   "id": "mini-daedaline-4",
+   "person_id": "mini-daedaline",
+   "tier": 4,
+   "image": "img/cards/mini-daedaline-4.jpg"
+  },
+  {
+   "id": "aaron-1",
+   "person_id": "aaron",
+   "tier": 1,
+   "image": "img/cards/aaron-1.jpg"
+  },
+  {
+   "id": "aaron-2",
+   "person_id": "aaron",
+   "tier": 2,
+   "image": "img/cards/aaron-2.jpg"
+  },
+  {
+   "id": "aaron-3",
+   "person_id": "aaron",
+   "tier": 3,
+   "image": "img/cards/aaron-3.jpg"
+  },
+  {
+   "id": "aaron-4",
+   "person_id": "aaron",
+   "tier": 4,
+   "image": "img/cards/aaron-4.jpg"
+  },
+  {
+   "id": "fenris-1",
+   "person_id": "fenris",
+   "tier": 1,
+   "image": "img/cards/fenris-1.jpg"
+  },
+  {
+   "id": "fenris-2",
+   "person_id": "fenris",
+   "tier": 2,
+   "image": "img/cards/fenris-2.jpg"
+  },
+  {
+   "id": "fenris-3",
+   "person_id": "fenris",
+   "tier": 3,
+   "image": "img/cards/fenris-3.jpg"
+  },
+  {
+   "id": "fenris-4",
+   "person_id": "fenris",
+   "tier": 4,
+   "image": "img/cards/fenris-4.jpg"
+  },
+  {
+   "id": "iamnevergrowingup-1",
+   "person_id": "iamnevergrowingup",
+   "tier": 1,
+   "image": "img/cards/iamnevergrowingup-1.jpg"
+  },
+  {
+   "id": "iamnevergrowingup-2",
+   "person_id": "iamnevergrowingup",
+   "tier": 2,
+   "image": "img/cards/iamnevergrowingup-2.jpg"
+  },
+  {
+   "id": "iamnevergrowingup-3",
+   "person_id": "iamnevergrowingup",
+   "tier": 3,
+   "image": "img/cards/iamnevergrowingup-3.jpg"
+  },
+  {
+   "id": "iamnevergrowingup-4",
+   "person_id": "iamnevergrowingup",
+   "tier": 4,
+   "image": "img/cards/iamnevergrowingup-4.jpg"
+  },
+  {
+   "id": "janus-1",
+   "person_id": "janus",
+   "tier": 1,
+   "image": "img/cards/janus-1.jpg"
+  },
+  {
+   "id": "janus-2",
+   "person_id": "janus",
+   "tier": 2,
+   "image": "img/cards/janus-2.jpg"
+  },
+  {
+   "id": "janus-3",
+   "person_id": "janus",
+   "tier": 3,
+   "image": "img/cards/janus-3.jpg"
+  },
+  {
+   "id": "janus-4",
+   "person_id": "janus",
+   "tier": 4,
+   "image": "img/cards/janus-4.jpg"
+  },
+  {
+   "id": "kalimero-1",
+   "person_id": "kalimero",
+   "tier": 1,
+   "image": "img/cards/kalimero-1.jpg"
+  },
+  {
+   "id": "kalimero-2",
+   "person_id": "kalimero",
+   "tier": 2,
+   "image": "img/cards/kalimero-2.jpg"
+  },
+  {
+   "id": "kalimero-3",
+   "person_id": "kalimero",
+   "tier": 3,
+   "image": "img/cards/kalimero-3.jpg"
+  },
+  {
+   "id": "kalimero-4",
+   "person_id": "kalimero",
+   "tier": 4,
+   "image": "img/cards/kalimero-4.jpg"
+  },
+  {
+   "id": "mizzard-1",
+   "person_id": "mizzard",
+   "tier": 1,
+   "image": "img/cards/mizzard-1.jpg"
+  },
+  {
+   "id": "mizzard-2",
+   "person_id": "mizzard",
+   "tier": 2,
+   "image": "img/cards/mizzard-2.jpg"
+  },
+  {
+   "id": "mizzard-3",
+   "person_id": "mizzard",
+   "tier": 3,
+   "image": "img/cards/mizzard-3.jpg"
+  },
+  {
+   "id": "mizzard-4",
+   "person_id": "mizzard",
+   "tier": 4,
+   "image": "img/cards/mizzard-4.jpg"
+  },
+  {
+   "id": "gladdy-1",
+   "person_id": "gladdy",
+   "tier": 1,
+   "image": "img/cards/gladdy-1.jpg"
+  },
+  {
+   "id": "gladdy-2",
+   "person_id": "gladdy",
+   "tier": 2,
+   "image": "img/cards/gladdy-2.jpg"
+  },
+  {
+   "id": "gladdy-3",
+   "person_id": "gladdy",
+   "tier": 3,
+   "image": "img/cards/gladdy-3.jpg"
+  },
+  {
+   "id": "gladdy-4",
+   "person_id": "gladdy",
+   "tier": 4,
+   "image": "img/cards/gladdy-4.jpg"
+  },
+  {
+   "id": "flo-1",
+   "person_id": "flo",
+   "tier": 1,
+   "image": "img/cards/flo-1.jpg"
+  },
+  {
+   "id": "flo-2",
+   "person_id": "flo",
+   "tier": 2,
+   "image": "img/cards/flo-2.jpg"
+  },
+  {
+   "id": "flo-3",
+   "person_id": "flo",
+   "tier": 3,
+   "image": "img/cards/flo-3.jpg"
+  },
+  {
+   "id": "flo-4",
+   "person_id": "flo",
+   "tier": 4,
+   "image": "img/cards/flo-4.jpg"
+  },
+  {
+   "id": "tom-1",
+   "person_id": "tom",
+   "tier": 1,
+   "image": "img/cards/tom-1.jpg"
+  },
+  {
+   "id": "tom-2",
+   "person_id": "tom",
+   "tier": 2,
+   "image": "img/cards/tom-2.jpg"
+  },
+  {
+   "id": "tom-3",
+   "person_id": "tom",
+   "tier": 3,
+   "image": "img/cards/tom-3.jpg"
+  },
+  {
+   "id": "tom-4",
+   "person_id": "tom",
+   "tier": 4,
+   "image": "img/cards/tom-4.jpg"
+  },
+  {
+   "id": "oschi-1",
+   "person_id": "oschi",
+   "tier": 1,
+   "image": "img/cards/oschi-1.jpg"
+  },
+  {
+   "id": "oschi-2",
+   "person_id": "oschi",
+   "tier": 2,
+   "image": "img/cards/oschi-2.jpg"
+  },
+  {
+   "id": "oschi-3",
+   "person_id": "oschi",
+   "tier": 3,
+   "image": "img/cards/oschi-3.jpg"
+  },
+  {
+   "id": "oschi-4",
+   "person_id": "oschi",
+   "tier": 4,
+   "image": "img/cards/oschi-4.jpg"
+  },
+  {
+   "id": "clym-1",
+   "person_id": "clym",
+   "tier": 1,
+   "image": "img/cards/clym-1.jpg"
+  },
+  {
+   "id": "clym-2",
+   "person_id": "clym",
+   "tier": 2,
+   "image": "img/cards/clym-2.jpg"
+  },
+  {
+   "id": "clym-3",
+   "person_id": "clym",
+   "tier": 3,
+   "image": "img/cards/clym-3.jpg"
+  },
+  {
+   "id": "clym-4",
+   "person_id": "clym",
+   "tier": 4,
+   "image": "img/cards/clym-4.jpg"
+  },
+  {
+   "id": "thejocraft-1",
+   "person_id": "thejocraft",
+   "tier": 1,
+   "image": "img/cards/thejocraft-1.jpg"
+  },
+  {
+   "id": "thejocraft-2",
+   "person_id": "thejocraft",
+   "tier": 2,
+   "image": "img/cards/thejocraft-2.jpg"
+  },
+  {
+   "id": "thejocraft-3",
+   "person_id": "thejocraft",
+   "tier": 3,
+   "image": "img/cards/thejocraft-3.jpg"
+  },
+  {
+   "id": "thejocraft-4",
+   "person_id": "thejocraft",
+   "tier": 4,
+   "image": "img/cards/thejocraft-4.jpg"
+  },
+  {
+   "id": "krizz-1",
+   "person_id": "krizz",
+   "tier": 1,
+   "image": "img/cards/krizz-1.jpg"
+  },
+  {
+   "id": "krizz-2",
+   "person_id": "krizz",
+   "tier": 2,
+   "image": "img/cards/krizz-2.jpg"
+  },
+  {
+   "id": "krizz-3",
+   "person_id": "krizz",
+   "tier": 3,
+   "image": "img/cards/krizz-3.jpg"
+  },
+  {
+   "id": "krizz-4",
+   "person_id": "krizz",
+   "tier": 4,
+   "image": "img/cards/krizz-4.jpg"
+  },
+  {
+   "id": "space-1",
+   "person_id": "space",
+   "tier": 1,
+   "image": "img/cards/space-1.jpg"
+  },
+  {
+   "id": "space-2",
+   "person_id": "space",
+   "tier": 2,
+   "image": "img/cards/space-2.jpg"
+  },
+  {
+   "id": "space-3",
+   "person_id": "space",
+   "tier": 3,
+   "image": "img/cards/space-3.jpg"
+  },
+  {
+   "id": "space-4",
+   "person_id": "space",
+   "tier": 4,
+   "image": "img/cards/space-4.jpg"
+  },
+  {
+   "id": "ghostmoon-1",
+   "person_id": "ghostmoon",
+   "tier": 1,
+   "image": "img/cards/ghostmoon-1.jpg"
+  },
+  {
+   "id": "ghostmoon-2",
+   "person_id": "ghostmoon",
+   "tier": 2,
+   "image": "img/cards/ghostmoon-2.jpg"
+  },
+  {
+   "id": "ghostmoon-3",
+   "person_id": "ghostmoon",
+   "tier": 3,
+   "image": "img/cards/ghostmoon-3.jpg"
+  },
+  {
+   "id": "ghostmoon-4",
+   "person_id": "ghostmoon",
+   "tier": 4,
+   "image": "img/cards/ghostmoon-4.jpg"
+  },
+  {
+   "id": "jojocgo-1",
+   "person_id": "jojocgo",
+   "tier": 1,
+   "image": "img/cards/jojocgo-1.jpg"
+  },
+  {
+   "id": "jojocgo-2",
+   "person_id": "jojocgo",
+   "tier": 2,
+   "image": "img/cards/jojocgo-2.jpg"
+  },
+  {
+   "id": "jojocgo-3",
+   "person_id": "jojocgo",
+   "tier": 3,
+   "image": "img/cards/jojocgo-3.jpg"
+  },
+  {
+   "id": "jojocgo-4",
+   "person_id": "jojocgo",
+   "tier": 4,
+   "image": "img/cards/jojocgo-4.jpg"
+  },
+  {
+   "id": "skika-1",
+   "person_id": "skika",
+   "tier": 1,
+   "image": "img/cards/skika-1.jpg"
+  },
+  {
+   "id": "skika-2",
+   "person_id": "skika",
+   "tier": 2,
+   "image": "img/cards/skika-2.jpg"
+  },
+  {
+   "id": "skika-3",
+   "person_id": "skika",
+   "tier": 3,
+   "image": "img/cards/skika-3.jpg"
+  },
+  {
+   "id": "skika-4",
+   "person_id": "skika",
+   "tier": 4,
+   "image": "img/cards/skika-4.jpg"
+  },
+  {
+   "id": "gemeinsam-ins-jahr",
+   "person_id": null,
+   "tier": 5,
+   "title": "Gemeinsam ins Jahr",
+   "subtitle": "Silvester 2026",
+   "image": "img/banner.jpg",
+   "secret": true,
+   "drawable": false
+  }
+ ]
+}

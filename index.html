@@ -1,10 +1,25 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daedal Cards – Year of Atlantis</title>
-<style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#121218;color:#e8e8f0;font-family:system-ui,sans-serif;text-align:center}
-.banner{display:block;width:100%;max-height:60vh;object-fit:cover;object-position:center}
-h1{margin:2.2rem 1rem .4rem;font-size:clamp(1.8rem,5vw,3.2rem);letter-spacing:.12em;background:linear-gradient(90deg,#3cff8f,#e040fb);-webkit-background-clip:text;background-clip:text;color:transparent}
-p{font-size:clamp(1rem,2.5vw,1.4rem);color:#b9b9cc;letter-spacing:.2em;text-transform:uppercase}
-</style></head>
-<body><img class="banner" src="img/banner.jpg" alt="Daedalcraft – Atlantis"><h1>YEAR OF ATLANTIS</h1><p>Daedal Cards · bald hier</p></body></html>
+<link rel="icon" href="img/trident.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="top">
+  <a href="#/" class="brand"><img src="img/trident.png" alt=""><span class="chrome">DAEDAL CARDS</span></a>
+  <nav>
+    <a href="#/" data-nav="home">Sammlung</a>
+    <a href="#/rangliste" data-nav="rangliste">Rangliste</a>
+    <a href="#/info" data-nav="info">So geht's</a>
+  </nav>
+  <div id="me"></div>
+</header>
+<div class="hero"><img src="img/banner.jpg" alt="Daedalcraft – Year of Atlantis"><div class="hero-t"><h1>YEAR OF ATLANTIS</h1></div></div>
+<main id="view"><p class="muted center">Lädt …</p></main>
+<div id="modal" hidden></div>
+<footer>Daedal Cards · <a href="https://daedalcraft.com">daedalcraft.com</a> · <a href="https://twitch.tv/daedalcraft">twitch.tv/daedalcraft</a></footer>
+<script src="js/vendor/supabase-2.120.0.js"></script>
+<script type="module" src="js/app.js"></script>
+</body></html>

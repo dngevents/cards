@@ -1,0 +1,42 @@
+/* Kartendesign D'n'G (aus dem Entwurf v4) – Karte fix 420x630, skaliert über .cw */
+.card{position:relative;width:420px;height:630px;padding:5px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:Rubik,system-ui,sans-serif;text-align:left}
+.card.t1{background:linear-gradient(155deg,#e4e7ec,#8a9099 45%,#eef0f3 70%,#6f757f);--l:#9aa1ab;--a:#aab1bb}
+.card.t2{background:linear-gradient(155deg,#9cc8ff,#2c6fd6 45%,#b5d6ff 70%,#1f56b0);--l:#4a86e0;--a:#4f8ef0}
+.card.t3{background:linear-gradient(155deg,#5f2aa8,#b27cff 12%,#f3e6ff 20%,#7a3fd1 32%,#4a1f86 45%,#c99bff 58%,#ffffff 64%,#8a4fe0 72%,#5f2aa8 85%,#d8b4ff 93%,#5f2aa8);--l:#9257e0;--a:#a970ff}
+.card.t4{background:linear-gradient(155deg,#a8551a,#f0a040 12%,#fff3c8 20%,#e8892c 32%,#9c4c12 45%,#ffc970 58%,#ffffff 64%,#e8892c 72%,#a8551a 85%,#ffe09a 93%,#a8551a);--l:#f0a040;--a:#ffad4a}
+.card.t5{background:linear-gradient(155deg,#14e0c0,#3cff8f 15%,#e040fb 35%,#1fd0e0 55%,#fff 62%,#e040fb 75%,#14e0c0);--l:#3cffd0;--a:#5fffe0}
+.card.t3,.card.t4,.card.t5{padding:7px;background-size:300% 300%;animation:sweep 5s linear infinite}
+.card.t3::after,.card.t4::after,.card.t5::after{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);background-size:250% 100%;mix-blend-mode:overlay;animation:glint 3.2s ease-in-out infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:7px}
+.card.t3 .in::before,.card.t4 .in::before,.card.t5 .in::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.10) 45%,rgba(160,220,255,.08) 50%,transparent 60%);background-size:300% 100%;animation:glint 4.5s ease-in-out infinite}
+@keyframes sweep{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+@keyframes glint{0%{background-position:150% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.card,.card::after,.card .in::before{animation:none!important}}
+.card .in{position:relative;height:100%;overflow:hidden;background:#121218;border-radius:19px;padding:14px 16px 10px;outline:1.5px solid var(--l);outline-offset:-9px;display:flex;flex-direction:column;gap:7px;color:#e8e8ee}
+.card .head{display:flex;align-items:center;margin:0 6px;height:46px;border:1.5px solid var(--l);border-radius:8px;overflow:hidden;flex:none}
+.card .num{font-weight:800;font-size:24px;padding:0 12px;color:#fff}
+.card .set{flex:1;text-align:center;font-weight:600;font-size:11px;letter-spacing:2px;color:#d9d9e2}
+.card .set small{display:block;font-weight:400;font-size:9px;letter-spacing:1px;color:#9a9daa;margin-top:1px}
+.card .emb{width:58px;height:100%;display:grid;place-items:center;background:radial-gradient(circle,#2a2a36,#121218);border-left:1.5px solid var(--l)}
+.card .emb img{height:42px}
+.card .pic{margin:0 6px;height:310px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1.5px var(--l);flex:none;background:#1b1b24}
+.card .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.chrome{font-weight:800;background:linear-gradient(180deg,#fff 0%,#d7dae0 45%,#7d828c 55%,#c9ccd3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.8))}
+.card .name{text-align:center;font-size:28px;line-height:1.05;margin-top:2px}
+.card .sub{text-align:center;font-size:12px;color:#9a9daa;font-style:italic;margin-top:-4px;min-height:14px}
+.card table{margin:auto 8px 26px;border-collapse:collapse;font-size:13.5px}
+.card td{padding:3.6px 2px;border-bottom:1px solid #26262f}.card td:last-child{text-align:right;font-weight:700;color:var(--a)}
+.card tr:last-child td{border:0}
+.card .foot{position:absolute;left:24px;right:24px;bottom:14px;display:flex;justify-content:space-between;font-size:9px;color:#6b7080;letter-spacing:.5px;z-index:1}
+.card .rar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:1}
+.card .rar img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+.card .rar b{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--a)}
+.card.back{background:linear-gradient(155deg,#e9c66d,#b8862c 45%,#f0d488 70%,#a87a26);--l:#b8913f}
+.card.back .in{align-items:center;justify-content:space-between}
+.card .rb{height:6px;border-radius:3px;margin:3px 6px;align-self:stretch;background:linear-gradient(90deg,#ff3b3b,#ff9a00,#ffe600,#3fd43a,#1fd0e0,#3a5bff,#a23cff)}
+.card.back .logo{width:240px;margin-top:50px}
+.card.back .t{font-size:30px;text-align:center;line-height:1.05}
+.card.back .s{font-size:11px;letter-spacing:3px;color:#d9b45a;margin-bottom:46px}
+.card.back .q{font-size:64px;color:#d9b45a;opacity:.5;font-weight:800}
+/* Skalierung: --k = Faktor (1 = 420x630) */
+.cw{--k:.48;width:calc(420px*var(--k));height:calc(630px*var(--k));position:relative;flex:none}
+.cw>.card{position:absolute;top:0;left:0;transform:scale(var(--k));transform-origin:top left}
