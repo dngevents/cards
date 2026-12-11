@@ -155,6 +155,12 @@
    "nr": 25,
    "name": "skika",
    "subtitle": "Duckboss"
+  },
+  {
+   "id": "laautschi",
+   "nr": 26,
+   "name": "Laautschi",
+   "subtitle": null
   }
  ],
  "cards": [
@@ -781,6 +787,30 @@
    "person_id": "skika",
    "tier": 4,
    "image": "img/cards/skika-4.jpg"
+  },
+  {
+   "id": "laautschi-1",
+   "person_id": "laautschi",
+   "tier": 1,
+   "image": "img/cards/laautschi-1.jpg"
+  },
+  {
+   "id": "laautschi-2",
+   "person_id": "laautschi",
+   "tier": 2,
+   "image": "img/cards/laautschi-2.jpg"
+  },
+  {
+   "id": "laautschi-3",
+   "person_id": "laautschi",
+   "tier": 3,
+   "image": "img/cards/laautschi-3.jpg"
+  },
+  {
+   "id": "laautschi-4",
+   "person_id": "laautschi",
+   "tier": 4,
+   "image": "img/cards/laautschi-4.jpg"
   },
   {
    "id": "gemeinsam-ins-jahr",
