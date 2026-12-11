@@ -1,0 +1,70 @@
+name: Supabase deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/**", ".github/workflows/supabase.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: supabase-deploy
+
+env:
+  PROJECT_REF: jcvulsjtfpaewnfpzxgv
+  SITE_URL: https://cards.daedalcraft.com
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+  SUPABASE_YES: "1"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+
+      - name: Projekt verknüpfen
+        run: supabase link --project-ref "$PROJECT_REF" --yes
+
+      - name: Datenbank-Migrationen
+        run: supabase db push --remote --include-all --password "$SUPABASE_DB_PASSWORD" --yes
+
+      - name: Edge Functions
+        if: hashFiles('supabase/functions/*/index.ts') != ''
+        run: supabase functions deploy --project-ref "$PROJECT_REF" --no-verify-jwt --use-api --yes
+
+      - name: Function-Secrets
+        if: hashFiles('supabase/functions/*/index.ts') != ''
+        env:
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+        run: |
+          supabase secrets set --yes \
+            TWITCH_CLIENT_ID=98zmr6c9l3vb60hzsdo05ald1smdwv \
+            TWITCH_CLIENT_SECRET="$TWITCH_CLIENT_SECRET" \
+            EVENTSUB_SECRET="$(printf '%s' "eventsub:$TWITCH_CLIENT_SECRET" | sha256sum | cut -c1-40)"
+
+      - name: Login-Weiterleitungen (Auth)
+        run: |
+          curl -sf -X PATCH "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+            -d "{\"site_url\":\"$SITE_URL\",\"uri_allow_list\":\"$SITE_URL/**,https://dngevents.github.io/**,http://localhost:8000/**\"}" \
+            -o /dev/null && echo "Auth-Konfiguration gesetzt"
+
+      - name: Öffentlichen Schlüssel in die Website schreiben
+        run: |
+          KEY=$(curl -sf "https://api.supabase.com/v1/projects/$PROJECT_REF/api-keys" \
+                  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+                | jq -r '([.[] | select(.type=="publishable")][0].api_key) // ([.[] | select(.name=="anon")][0].api_key)')
+          test -n "$KEY" && test "$KEY" != "null"
+          mkdir -p js
+          printf 'export const SUPABASE_URL = "https://%s.supabase.co";\nexport const SUPABASE_KEY = "%s";\n' "$PROJECT_REF" "$KEY" > js/config.js
+          if ! git diff --quiet -- js/config.js || ! git ls-files --error-unmatch js/config.js >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add js/config.js && git commit -m "Öffentlichen Supabase-Schlüssel aktualisiert" && git push
+          fi
