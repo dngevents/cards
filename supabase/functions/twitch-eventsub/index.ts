@@ -98,6 +98,15 @@ async function handle(type: string, e: any) {
       if (e.chatter_user_id === b.id && (e.message?.text?.startsWith("🔱") || e.message?.text?.startsWith("🔧"))) return; // eigene Ansagen nicht zählen
       await db.rpc("count_chat", { p_twitch_id: e.chatter_user_id, p_login: e.chatter_user_login, p_display: e.chatter_user_name });
       const text = (e.message?.text ?? "").trim().toLowerCase();
+      // Testbefehl nur für Streamer/Mods: !testkarte common|rare|epic|legendary
+      const isMod = (e.badges ?? []).some((x: any) => x.set_id === "broadcaster" || x.set_id === "moderator");
+      if (isMod && text.startsWith("!testkarte")) {
+        const word = text.split(/\s+/)[1] ?? "common";
+        const tier = ({ common: 1, rare: 2, epic: 3, legendary: 4 } as Record<string, number>)[word] ?? 1;
+        const res = await draw(e.chatter_user_id, e.chatter_user_login, e.chatter_user_name, tier, "test");
+        if (res) await announce(e.chatter_user_name + " (Test)", res);
+        return;
+      }
       if (text === "!cards" || text === "!karten") {
         await chat(`@${e.chatter_user_name} Deine Sammlung: ${SITE}/#/u/${e.chatter_user_login}`);
       }
