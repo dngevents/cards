@@ -23,7 +23,7 @@ export function cardHTML(card, data) {
   ] : [["Special card", ""], ["", ""], ["", ""]];
   if (p?.memorial) rows.forEach((r) => (r[1] = "∞"));
   return `<div class="card t${card.tier}"><div class="in">
-    <div class="head"><div class="num">${nr}</div><div class="set">YEAR OF ATLANTIS<small>${p ? "Viewer Card" : "Special Card"} · 2027</small></div><div class="emb"><img src="img/trident.png" alt=""></div></div>
+    <div class="head"><div class="set">YEAR OF ATLANTIS<small>${p ? "Viewer Card" : "Special Card"} · 2027</small></div><div class="emb"><img src="img/trident.png" alt=""></div></div>
     <div class="pic"><img src="${esc(card.image)}" alt="${esc(name)}" loading="lazy"></div>
     <div class="name chrome">${esc(name)}</div><div class="sub">${esc(sub || "")}</div>
     <table>${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>
