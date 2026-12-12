@@ -13,7 +13,8 @@ export function cardHTML(card, data) {
   const nr = p ? "V/" + String(p.nr).padStart(2, "0") : "★";
   const st = p && p.twitch_login ? data.stats[p.twitch_login] : null;
   const rows = p ? [
-    ["Watchtime", st ? Math.round(st.watch_minutes / 60) + " h" : "–"],
+    ["Watchtime total", st?.watch_minutes != null ? Math.round(st.watch_minutes / 60) + " h" : "–"],
+    ["Watchtime 2027", st?.watch_minutes != null ? Math.round((st.year || 0) / 60) + " h" : "–"],
     ["Chat messages", fmt(st?.chat_messages)],
     ["Streams watched", fmt(st?.streams_watched)],
     ["Follower since", st?.follower_since ? new Date(st.follower_since).getFullYear() : "–"],
