@@ -95,7 +95,7 @@ async function handle(type: string, e: any) {
       return;
     case "channel.chat.message": {
       const b = await broadcaster();
-      if (e.chatter_user_id === b.id && e.message?.text?.startsWith("🔱")) return; // eigene Ansagen nicht zählen
+      if (e.chatter_user_id === b.id && (e.message?.text?.startsWith("🔱") || e.message?.text?.startsWith("🔧"))) return; // eigene Ansagen nicht zählen
       await db.rpc("count_chat", { p_twitch_id: e.chatter_user_id, p_login: e.chatter_user_login, p_display: e.chatter_user_name });
       const text = (e.message?.text ?? "").trim().toLowerCase();
       if (text === "!cards" || text === "!karten") {

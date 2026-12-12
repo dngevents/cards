@@ -1,6 +1,6 @@
 // Einmalig vom Kanal-Konto (daedalcraft) aufrufen: verbindet den Kanal,
 // legt die Kanalpunkte-Belohnungen und die EventSub-Abos an.
-import { appToken, broadcaster, CLIENT_ID, CLIENT_SECRET, EVENTSUB_SECRET, FN_BASE, helix, SCOPES, setInternal, SITE } from "../_shared/twitch.ts";
+import { appToken, broadcaster, chat, CLIENT_ID, CLIENT_SECRET, currentStreamId, db, EVENTSUB_SECRET, FN_BASE, helix, SCOPES, setInternal, SITE, TIER_NAME } from "../_shared/twitch.ts";
 
 const SELF = `${FN_BASE}/twitch-connect`;
 
@@ -19,11 +19,44 @@ async function sign(v: string) {
   const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode("state:" + v)));
   return [...mac].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-async function makeState() { const t = String(Date.now()); return `${t}.${await sign(t)}`; }
-async function checkState(s: string | null) {
-  if (!s) return false;
-  const [t, m] = s.split(".");
-  return m === (await sign(t)) && Date.now() - Number(t) < 15 * 60_000;
+// mode: "" = Kanal verbinden, "1"/"2" = Test-Ziehung Common/Rare, "undo" = Test-Karten entfernen
+async function makeState(mode = "") { const t = String(Date.now()); const v = mode ? `${t}~${mode}` : t; return `${v}.${await sign(v)}`; }
+async function checkState(s: string | null): Promise<string | null> {
+  if (!s) return null;
+  const [v, m] = s.split(".");
+  const [t, mode = ""] = v.split("~");
+  return m === (await sign(v)) && Date.now() - Number(t) < 15 * 60_000 ? mode : null;
+}
+
+// Test-Ziehung ohne Stream: nur diese Konten dürfen sie auslösen
+const TESTERS = ["giin_2210", "daedalcraft"];
+
+async function testDraw(u: { id: string; login: string; display_name: string }, mode: string) {
+  if (mode === "undo") {
+    const { data: rows } = await db.from("draws").select("id, card_id").eq("twitch_id", u.id).eq("source", "test");
+    for (const r of rows ?? []) {
+      const { data: c } = await db.from("collection").select("count").eq("twitch_id", u.id).eq("card_id", r.card_id).maybeSingle();
+      if (c && c.count > 1) await db.from("collection").update({ count: c.count - 1 }).eq("twitch_id", u.id).eq("card_id", r.card_id);
+      else await db.from("collection").delete().eq("twitch_id", u.id).eq("card_id", r.card_id);
+      await db.from("draws").delete().eq("id", r.id);
+    }
+    return page("Test-Karten entfernt", [`${rows?.length ?? 0} Test-Karte(n) von ${u.display_name} gelöscht.`]);
+  }
+  const tier = mode === "2" ? 2 : 1;
+  // gleicher Weg wie eine Kanalpunkte-Einlösung, nur als "test" markiert (ohne Stream-Limit)
+  const { data, error } = await db.rpc("draw_card", {
+    p_twitch_id: u.id, p_login: u.login, p_display: u.display_name, p_paid_tier: tier, p_source: "test", p_stream_id: await currentStreamId(),
+  });
+  if (error) return page("Fehler", ["Ziehung fehlgeschlagen: " + error.message]);
+  const res = data as { card_id: string; bumped: boolean; is_new: boolean };
+  const { data: card } = await db.from("cards").select("tier, title, persons(name)").eq("id", res.card_id).single();
+  const label = `${(card as any)?.persons?.name ?? card?.title} (${TIER_NAME[card!.tier]})`;
+  // unauffällige Zeile statt der echten Ansage (Überraschung bis Silvester)
+  await chat("🔧 Technik-Test ok");
+  return page("Test-Ziehung ✅", [
+    `${u.display_name} hat ${label} gezogen${res.bumped ? " ✨ Glückstreffer, eine Stufe höher!" : ""}${res.is_new ? " NEU!" : ""}`,
+    "Jetzt prüfen: OBS-Overlay, Chat-Zeile und deine Sammlung auf der Website.",
+  ]);
 }
 
 const REWARDS = [
@@ -91,12 +124,16 @@ Deno.serve(async (req) => {
   const code = url.searchParams.get("code");
   try {
     if (!code) {
-      const state = await makeState();
+      const t = (url.searchParams.get("test") ?? "").toLowerCase();
+      const mode = t === "" ? "" : t === "rare" ? "2" : t === "undo" ? "undo" : "1";
+      const state = await makeState(mode);
       const auth = new URL("https://id.twitch.tv/oauth2/authorize");
-      auth.search = new URLSearchParams({ client_id: CLIENT_ID, redirect_uri: SELF, response_type: "code", scope: SCOPES.join(" "), state, force_verify: "true" }).toString();
+      // Test braucht keine Rechte, nur den Namen des Kontos
+      auth.search = new URLSearchParams({ client_id: CLIENT_ID, redirect_uri: SELF, response_type: "code", scope: mode ? "" : SCOPES.join(" "), state, force_verify: "true" }).toString();
       return Response.redirect(auth.toString(), 302);
     }
-    if (!(await checkState(url.searchParams.get("state")))) return page("Fehler", ["Der Link ist abgelaufen, bitte den Verbindungs-Link nochmal öffnen."]);
+    const mode = await checkState(url.searchParams.get("state"));
+    if (mode === null) return page("Fehler", ["Der Link ist abgelaufen, bitte den Verbindungs-Link nochmal öffnen."]);
     const r = await fetch("https://id.twitch.tv/oauth2/token", {
       method: "POST",
       body: new URLSearchParams({ client_id: CLIENT_ID, client_secret: CLIENT_SECRET, code, grant_type: "authorization_code", redirect_uri: SELF }),
@@ -105,6 +142,10 @@ Deno.serve(async (req) => {
     if (!tok.access_token) return page("Fehler", ["Twitch-Anmeldung fehlgeschlagen: " + (tok.message ?? JSON.stringify(tok))]);
     const me = await helix("users", {}, tok.access_token);
     const u = me.data[0];
+    if (mode) {
+      if (!TESTERS.includes(u.login.toLowerCase())) return page("Kein Zugriff", [`Das Konto ${u.login} darf keine Test-Ziehung auslösen.`]);
+      return await testDraw(u, mode);
+    }
     const expected = (Deno.env.get("TWITCH_CHANNEL") || "daedalcraft").toLowerCase();
     if (u.login.toLowerCase() !== expected) {
       return page("Falsches Konto", [`Angemeldet als ${u.login}. Bitte bei Twitch mit dem Kanal-Konto ${expected} einloggen und den Link nochmal öffnen.`]);
