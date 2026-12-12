@@ -13,8 +13,8 @@ nav a.on,nav a:hover{background:#22222d;color:#fff}
 .btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.ghost{background:#26262f}
 .btn.green{background:linear-gradient(90deg,#16b86a,#7b3fe4)}
-.hero{position:relative;max-height:300px;overflow:hidden}
-.hero img{display:block;width:100%;height:300px;object-fit:cover}
+.hero{position:relative;overflow:hidden}
+.hero img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:50% 12%}
 .hero-t{position:absolute;inset:auto 0 0;padding:40px 10px 14px;background:linear-gradient(transparent,#121218);text-align:center}
 .hero h1{margin:0;font-size:clamp(1.6rem,4.5vw,2.8rem);letter-spacing:.14em;background:linear-gradient(90deg,#3cff8f,#e040fb);-webkit-background-clip:text;background-clip:text;color:transparent}
 main{max-width:1200px;margin:0 auto;padding:18px}
@@ -50,4 +50,4 @@ footer{text-align:center;color:#6b7080;font-size:13px;padding:30px 10px}
 .row4{display:flex;gap:14px;flex-wrap:wrap}
 h3.sec{margin:16px 0 2px;letter-spacing:.08em;background:linear-gradient(90deg,#3cff8f,#e040fb);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px}
 @media (max-width:760px){.row4 .slot{--k:.19}.row4{gap:6px}.row4 .slot .lbl{width:80px;font-size:10px}}
-@media (max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.slot{--k:.33}.slot .lbl{width:138px}.hero img{height:170px}}
+@media (max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.slot{--k:.33}.slot .lbl{width:138px}.hero img{height:auto}}
