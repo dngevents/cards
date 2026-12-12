@@ -15,7 +15,7 @@ nav a.on,nav a:hover{background:#22222d;color:#fff}
 .btn.green{background:linear-gradient(90deg,#16b86a,#7b3fe4)}
 .hero{position:relative;overflow:hidden}
 .hero img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:50% 12%}
-.hero-t{position:absolute;inset:auto 0 0;padding:40px 10px 14px;background:linear-gradient(transparent,#121218);text-align:center}
+.hero-t{padding:18px 10px 4px;text-align:center}
 .hero h1{margin:0;font-size:clamp(1.6rem,4.5vw,2.8rem);letter-spacing:.14em;background:linear-gradient(90deg,#3cff8f,#e040fb);-webkit-background-clip:text;background-clip:text;color:transparent}
 main{max-width:1200px;margin:0 auto;padding:18px}
 .muted{color:#8a8ca0}.center{text-align:center}
