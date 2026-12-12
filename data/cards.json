@@ -25,7 +25,8 @@
    "id": "mopfen",
    "nr": 3,
    "name": "Mopfen",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "h0pfenmuffin"
   },
   {
    "id": "magellan",
@@ -63,7 +64,8 @@
    "id": "aaron",
    "nr": 9,
    "name": "Aaron",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "craftingcrystal"
   },
   {
    "id": "fenris",
@@ -83,13 +85,15 @@
    "id": "janus",
    "nr": 12,
    "name": "Janus aka iOser100",
-   "subtitle": "Lieblingshippo, Bienenmann"
+   "subtitle": "Lieblingshippo, Bienenmann",
+   "twitch_login": "ioser100"
   },
   {
    "id": "kalimero",
    "nr": 13,
    "name": "Kalimero",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "kalimero2"
   },
   {
    "id": "mizzard",
@@ -109,7 +113,8 @@
    "id": "flo",
    "nr": 16,
    "name": "Flo",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "bluespacestone"
   },
   {
    "id": "tom",
@@ -129,26 +134,29 @@
    "id": "clym",
    "nr": 19,
    "name": "Clym",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "clym"
   },
   {
    "id": "thejocraft",
    "nr": 20,
    "name": "TheJoCraft",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "thejocraft"
   },
   {
    "id": "krizz",
    "nr": 21,
    "name": "Krizz",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "krizzmania"
   },
   {
    "id": "space",
    "nr": 22,
    "name": "Space",
    "subtitle": null,
-   "twitch_login": "bluespacestone"
+   "twitch_login": null
   },
   {
    "id": "ghostmoon",
@@ -175,7 +183,8 @@
    "id": "laautschi",
    "nr": 26,
    "name": "Laautschi",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "laatuschi"
   },
   {
    "id": "tenacioustasha",
