@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
     let n = 0;
     for (const [id, p] of people) {
       const { data } = await db.rpc("give_card", { p_twitch_id: id, p_login: p.login, p_display: p.name, p_card_id: "gemeinsam-ins-jahr", p_source: "event" });
-      if (data) n++;
+      if (data?.id) n++; // leere Zeile = hatte die Karte schon
     }
     if (probe) return new Response(`newyear ${n}`);
     await chat(`🎆 Frohes neues Jahr! ${n} von euch haben die geheime Karte „Gemeinsam ins Jahr“ bekommen. Schaut nach: cards.daedalcraft.com`);

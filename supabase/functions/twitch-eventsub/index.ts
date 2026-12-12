@@ -27,7 +27,8 @@ async function draw(userId: string, login: string, name: string, tier: number, s
     p_twitch_id: userId, p_login: login, p_display: name, p_paid_tier: tier, p_source: source, p_stream_id: stream,
   });
   if (error) throw error;
-  return data as null | { card_id: string; bumped: boolean; is_new: boolean };
+  // Limit erreicht: Postgres liefert eine leere Zeile (alle Felder null) statt null
+  return (data?.card_id ? data : null) as null | { card_id: string; bumped: boolean; is_new: boolean };
 }
 
 async function cardLabel(cardId: string) {

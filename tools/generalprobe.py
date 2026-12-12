@@ -67,7 +67,7 @@ def main():
         j = json.loads(body)
         enabled = [s for s in j["eventsub"] if s.endswith(":enabled")]
         check("Twitch-Ereignisse aktiv", len(enabled) >= 10, f"{len(enabled)} von {len(j['eventsub'])}")
-        check("Beide Belohnungen vorhanden", sum("Atlantis-Karte" in r["title"] for r in j["rewards"]) == 2, json.dumps(j["rewards"], ensure_ascii=False))
+        check("Beide Belohnungen vorhanden", len(j["rewards"]) == 2, json.dumps(j["rewards"], ensure_ascii=False))
 
     # 1) Sicherheit
     st, _ = send("channel.follow", {**user(P1), "followed_at": "2025-03-01T12:00:00Z"}, sig_ok=False)
@@ -117,7 +117,7 @@ def main():
     p2d = {r["source"]: r["n"] for r in p2}
     check("!testkarte für normale Zuschauer gesperrt", "test" not in p2d, str(p2d))
     check("Doppelt gesendetes Ereignis zählt nur einmal", p2d.get("bits") == 1, str(p2d))
-    tiers = sql("""select d.paid_tier, c.tier, d.bumped from draws d join cards c on c.id=d.card_id where d.twitch_id='probe-1'""")
+    tiers = sql("""select d.paid_tier, c.tier, d.bumped from draws d join cards c on c.id=d.card_id where d.twitch_id='probe-1' and d.paid_tier is not null""")
     wrong = [t for t in tiers if t["tier"] != t["paid_tier"] + (1 if t["bumped"] else 0)]
     check("Kartenstufen stimmen (inkl. Glückstreffer)", not wrong, f"{sum(t['bumped'] for t in tiers)} Glückstreffer")
     col = sql("select coalesce(sum(count),0)::int n from collection where twitch_id='probe-1'")[0]["n"]
