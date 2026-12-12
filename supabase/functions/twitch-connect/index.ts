@@ -20,7 +20,9 @@ async function ensureRewards(b: { id: string; token: string }) {
   for (const r of REWARDS) {
     const existing = mine.data.find((x: any) => x.title === r.title);
     const body = {
-      title: r.title, cost: r.cost, background_color: r.color, is_enabled: true,
+      title: r.title, cost: r.cost, background_color: r.color,
+      // neu angelegt = pausiert; eingeschaltet wird zum Test bzw. am Silvesterstream
+      ...(existing ? {} : { is_enabled: false }),
       prompt: "Zieht eine zufällige Atlantis-Karte (5 % Chance auf die nächste Stufe). Sammlung: cards.daedalcraft.com",
       is_max_per_user_per_stream_enabled: true, max_per_user_per_stream: r.max,
       should_redemptions_skip_request_queue: false,
