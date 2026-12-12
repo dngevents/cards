@@ -96,8 +96,8 @@ async function viewCollection(login) {
   };
   const uniqueBlock = () => {
     const u = visible.filter((c) => c.tier === 5);
-    return `<h3 class="sec">Unique</h3><p class="muted">Einzigartige Karten, die es nur ein einziges Mal gibt (z. B. für Dreizack-Sieger) oder die geheim sind.</p>
-      <div class="row4">${u.map(slot).join("")}<div class="slot missing"><div class="cw">${backHTML()}</div><div class="lbl">Trident Champion · bald</div></div></div>`;
+    return `<div class="ublock"><h3 class="sec">Unique</h3><p class="muted">Einzigartige Karten, die es nur ein einziges Mal gibt (z. B. für Dreizack-Sieger) oder die geheim sind.</p>
+      <div class="row4">${u.map(slot).join("")}<div class="slot missing"><div class="cw">${backHTML()}</div><div class="lbl">Trident Champion · bald</div></div></div></div>`;
   };
   const draw = (t) => {
     const nr = (c) => data.persons[c.person_id]?.nr ?? 99;

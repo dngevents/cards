@@ -17,7 +17,7 @@ nav a.on,nav a:hover{background:#22222d;color:#fff}
 .hero img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:50% 12%}
 .hero-t{padding:18px 10px 4px;text-align:center}
 .hero h1{margin:0;font-size:clamp(1.6rem,4.5vw,2.8rem);letter-spacing:.14em;background:linear-gradient(90deg,#3cff8f,#e040fb);-webkit-background-clip:text;background-clip:text;color:transparent}
-main{max-width:1200px;margin:0 auto;padding:18px}
+main{max-width:1600px;margin:0 auto;padding:18px}
 .muted{color:#8a8ca0}.center{text-align:center}
 h2{letter-spacing:.06em;margin:28px 0 12px}
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 18px}
@@ -45,7 +45,8 @@ table.lb td:first-child{width:40px;color:#8a8ca0}table.lb img{width:28px;height:
 .info{max-width:760px;line-height:1.6}
 .info li{margin:4px 0}
 footer{text-align:center;color:#6b7080;font-size:13px;padding:30px 10px}
-.rows{display:flex;flex-direction:column;gap:22px}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(720px,100%),1fr));gap:24px 40px}
+.ublock{grid-column:1/-1}
 .prow .pname{font-weight:600;letter-spacing:.05em;margin:0 0 8px 2px;color:#d6d6e4}
 .row4{display:flex;gap:14px;flex-wrap:wrap}
 h3.sec{margin:16px 0 2px;letter-spacing:.08em;background:linear-gradient(90deg,#3cff8f,#e040fb);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px}
