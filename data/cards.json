@@ -4,19 +4,22 @@
    "id": "giin",
    "nr": 0,
    "name": "Giin",
-   "subtitle": "The Choco Siren"
+   "subtitle": "The Choco Siren",
+   "twitch_login": "giin_2210"
   },
   {
    "id": "homer",
    "nr": 1,
    "name": "Homer",
-   "subtitle": "Baumeister"
+   "subtitle": "Baumeister",
+   "twitch_login": "homerhobbit7381"
   },
   {
    "id": "coll",
    "nr": 2,
    "name": "coll",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "collcx"
   },
   {
    "id": "mopfen",
@@ -28,7 +31,8 @@
    "id": "magellan",
    "nr": 4,
    "name": "Magellan",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "magell4n_"
   },
   {
    "id": "daedal-junior",
@@ -46,7 +50,8 @@
    "id": "der-patenonkel",
    "nr": 7,
    "name": "der_patenonkel",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "der_patenonkel"
   },
   {
    "id": "mini-daedaline",
@@ -70,7 +75,8 @@
    "id": "iamnevergrowingup",
    "nr": 11,
    "name": "Mr. & Mrs Iamnevergrowingup",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "iamnevergrowingup"
   },
   {
    "id": "janus",
@@ -88,13 +94,15 @@
    "id": "mizzard",
    "nr": 14,
    "name": "Mizzard",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "mizzard66"
   },
   {
    "id": "gladdy",
    "nr": 15,
    "name": "Gladdy",
-   "subtitle": "Servermami"
+   "subtitle": "Servermami",
+   "twitch_login": "gladdy21"
   },
   {
    "id": "flo",
@@ -106,13 +114,15 @@
    "id": "tom",
    "nr": 17,
    "name": "Tom",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "dertomder"
   },
   {
    "id": "oschi",
    "nr": 18,
    "name": "Oschi",
-   "subtitle": "Steakbuddy"
+   "subtitle": "Steakbuddy",
+   "twitch_login": "oschicgn"
   },
   {
    "id": "clym",
@@ -136,25 +146,29 @@
    "id": "space",
    "nr": 22,
    "name": "Space",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "bluespacestone"
   },
   {
    "id": "ghostmoon",
    "nr": 23,
    "name": "Ghostmoon",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "ghostmoon86"
   },
   {
    "id": "jojocgo",
    "nr": 24,
    "name": "jojocgo",
-   "subtitle": null
+   "subtitle": null,
+   "twitch_login": "jojocgo"
   },
   {
    "id": "skika",
    "nr": 25,
    "name": "skika",
-   "subtitle": "Duckboss"
+   "subtitle": "Duckboss",
+   "twitch_login": "skika"
   },
   {
    "id": "laautschi",
@@ -216,7 +230,7 @@
    "nr": 34,
    "name": "Rebel Majesty",
    "subtitle": null,
-   "twitch_login": null
+   "twitch_login": "rebelmajesty"
   }
  ],
  "cards": [
