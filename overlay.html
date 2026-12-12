@@ -2,27 +2,57 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Daedal Cards – OBS-Overlay</title>
 <!-- OBS: Browserquelle 1920x1080, URL https://cards.daedalcraft.com/overlay.html
-     Optionen: ?size=0.85 (Kartengrösse)  &pos=right|left|center  &hold=7 (Sekunden)  &test=1 (Probekarte) -->
+     Optionen: ?size=0.85 (Kartengrösse)  &pos=right|left|center  &hold=7 (Sekunden)  &test=1..4 (Probekarte)
+               &sound=0 (ohne Ton)  &vol=0.7 (Lautstärke 0-1)  &demo=1 (alle Stufen nacheinander)  &bg=1 (dunkler Hintergrund zum Anschauen)
+     Ton in OBS: Browserquelle -> "Audio über OBS steuern" anhaken, dann erscheint sie im Audiomixer. -->
 <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/cards.css">
 <style>
 html,body{margin:0;background:transparent;overflow:hidden;width:100vw;height:100vh;font-family:Rubik,system-ui,sans-serif}
+body.bg{background:radial-gradient(circle at 50% 40%,#1d2b3a,#05080d)}
 #stage{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:30px}
 #stage.center{left:50%;transform:translate(-50%,-50%)}#stage.right{right:70px}#stage.left{left:70px}
-.flip{perspective:1600px;opacity:0;transform:translateY(60px) scale(.85);transition:opacity .5s,transform .6s cubic-bezier(.2,1.4,.4,1)}
-.flip.show{opacity:1;transform:none}
-.flip.out{opacity:0;transform:translateY(-40px) scale(.9);transition:opacity .6s,transform .6s}
-.inner{position:relative;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.4,.2,.2,1)}
+.wrap{position:relative;perspective:1600px}
+/* 1. Einflug */
+.flip{opacity:0;transform:translateY(120vh) rotate(-8deg) scale(.7)}
+.flip.in{animation:fly .75s cubic-bezier(.2,1.25,.4,1) forwards}
+@keyframes fly{0%{opacity:0;transform:translateY(70vh) rotate(-10deg) scale(.7)}60%{opacity:1}100%{opacity:1;transform:none}}
+/* 2. Aufladen: schweben, zittern, Leuchten in Seltenheitsfarbe */
+.flip.charge{opacity:1;animation:hover var(--cd) ease-in forwards}
+@keyframes hover{0%{transform:none}20%{transform:translateY(-10px)}40%{transform:translate(-3px,-12px) rotate(-1deg)}55%{transform:translate(4px,-14px) rotate(1.2deg)}70%{transform:translate(-5px,-16px) rotate(-1.6deg)}80%{transform:translate(6px,-17px) rotate(2deg)}88%{transform:translate(-7px,-18px) rotate(-2.5deg)}95%{transform:translate(8px,-19px) rotate(3deg)}100%{transform:translate(0,-20px) scale(1.04)}}
+.flip.charge .glow{animation:glow var(--cd) ease-in forwards}
+@keyframes glow{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:scale(1.25)}}
+.glow{position:absolute;inset:-40px;border-radius:30px;background:radial-gradient(ellipse,var(--c) 0%,transparent 68%);filter:blur(16px);opacity:0;z-index:-1}
+.flip.done{opacity:1;transform:translateY(-20px) scale(1.04);transition:transform .5s}
+.flip.done .glow{opacity:.75;transform:scale(1.15);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+/* 3. Umdrehen */
+.inner{position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.5,0,.2,1.3)}
 .inner.turn{transform:rotateY(180deg)}
 .face{backface-visibility:hidden}
-.face.front{position:absolute;inset:0;transform:rotateY(180deg)}
-.who{opacity:0;transition:opacity .5s;background:rgba(18,18,24,.88);border:2px solid var(--c,#e040fb);color:#fff;padding:10px 22px;border-radius:14px;font-size:26px;font-weight:600;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)}
-.who.show{opacity:1}.who small{display:block;font-size:17px;color:#d6c3ff;font-weight:400}
-.burst{position:absolute;inset:-60px;pointer-events:none;border-radius:50%;background:radial-gradient(circle,var(--c,#fff) 0%,transparent 65%);opacity:0;z-index:-1}
-.burst.go{animation:burst 1.4s ease-out}
-@keyframes burst{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}
+.face.front{position:absolute;inset:0;transform:rotateY(180deg);overflow:hidden;border-radius:calc(22px*var(--k))}
+.shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-120%)}
+.shine.go{animation:shine 1.1s .1s ease-out forwards}
+@keyframes shine{to{transform:translateX(120%)}}
+.rays{position:absolute;left:50%;top:50%;width:1400px;height:1400px;margin:-700px 0 0 -700px;z-index:-2;opacity:0;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,var(--c) 0deg 6deg,transparent 6deg 22deg);
+  -webkit-mask:radial-gradient(circle,#000 0%,transparent 60%);mask:radial-gradient(circle,#000 0%,transparent 60%)}
+.rays.go{animation:rays 9s linear infinite,fadein .6s forwards}
+@keyframes rays{to{rotate:360deg}}@keyframes fadein{to{opacity:.55}}
+.burst{position:absolute;inset:-80px;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--c) 25%,transparent 65%);opacity:0;z-index:-1}
+.burst.go{animation:burst 1.2s ease-out}
+@keyframes burst{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(2)}}
+#flash{position:fixed;inset:0;background:var(--c,#fff);opacity:0;pointer-events:none}
+#flash.go{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+canvas#fx{position:fixed;inset:0;pointer-events:none}
+.who{opacity:0;transform:translateY(20px) scale(.9);transition:opacity .45s,transform .45s cubic-bezier(.2,1.5,.4,1);background:rgba(18,18,24,.9);border:2px solid var(--c);color:#fff;padding:10px 22px;border-radius:14px;font-size:26px;font-weight:600;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5),0 0 22px var(--c)}
+.who.show{opacity:1;transform:none}.who small{display:block;font-size:17px;color:#d6c3ff;font-weight:400}
+.who b{color:var(--c)}
+.out .wrap,.out .who{opacity:0!important;transform:translateY(-40px) scale(.9)!important;transition:opacity .6s,transform .6s!important}
+#tap{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);color:#fff;background:#000a;padding:10px 18px;border-radius:10px;font-size:18px;cursor:pointer}
 </style></head>
-<body><div id="stage"></div>
+<body><canvas id="fx"></canvas><div id="flash"></div><div id="stage"></div>
 <script src="js/vendor/supabase-2.120.0.js"></script>
 <script type="module">
 import { SUPABASE_URL, SUPABASE_KEY } from "./js/config.js";
@@ -49,21 +79,127 @@ async function load() {
 const queue = []; let busy = false; const done = new Set();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// ---------- Ton (selbst erzeugt, lizenzfrei) ----------
+const SOUND = q.get("sound") !== "0", VOL = +(q.get("vol") || 0.7);
+let ac = null, master = null;
+function audio() {
+  if (!SOUND) return null;
+  if (!ac) { ac = new AudioContext(); master = ac.createGain(); master.gain.value = VOL; master.connect(ac.destination); }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function noise(dur) {
+  const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = ac.createBufferSource(); s.buffer = b; return s;
+}
+function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
+function whoosh() {
+  if (!audio()) return; const t = ac.currentTime, n = noise(0.8), f = ac.createBiquadFilter(), g = ac.createGain();
+  f.type = "bandpass"; f.Q.value = 1.2; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2500, t + 0.35); f.frequency.exponentialRampToValueAtTime(500, t + 0.75);
+  env(g, t, 0.15, 0.5, 0.6); n.connect(f).connect(g).connect(master); n.start(t); n.stop(t + 0.8);
+}
+function riser(dur, tier) {
+  if (!audio()) return; const t = ac.currentTime;
+  const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+  o.type = "sawtooth"; o2.type = "triangle";
+  o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(110 * (2 + tier), t + dur);
+  o2.frequency.setValueAtTime(220, t); o2.frequency.exponentialRampToValueAtTime(220 * (2 + tier), t + dur);
+  f.type = "lowpass"; f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(3000 + tier * 1500, t + dur);
+  lfo.frequency.setValueAtTime(5, t); lfo.frequency.linearRampToValueAtTime(14 + tier * 4, t + dur); lg.gain.value = 0.06;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12 + tier * 0.03, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.05);
+  lfo.connect(lg).connect(g.gain); o.connect(f); o2.connect(f); f.connect(g).connect(master);
+  for (const x of [o, o2, lfo]) { x.start(t); x.stop(t + dur + 0.1); }
+  const n = noise(dur), nf = ac.createBiquadFilter(), ng = ac.createGain();
+  nf.type = "highpass"; nf.frequency.setValueAtTime(2000, t); nf.frequency.exponentialRampToValueAtTime(8000, t + dur);
+  ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(0.05 + tier * 0.02, t + dur);
+  n.connect(nf).connect(ng).connect(master); n.start(t); n.stop(t + dur);
+}
+function bell(freq, t, vol = 0.25, dec = 1.6) {
+  for (const [m, v] of [[1, 1], [2.01, 0.35], [3.98, 0.12]]) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = freq * m;
+    env(g, t, 0.01, vol * v, dec / m); o.connect(g).connect(master); o.start(t); o.stop(t + dec + 0.1);
+  }
+}
+const N = (x) => 440 * Math.pow(2, (x - 69) / 12); // MIDI -> Hz
+function impact(tier) {
+  if (!audio()) return; const t = ac.currentTime;
+  const b = ac.createOscillator(), bg = ac.createGain(); b.type = "sine";
+  b.frequency.setValueAtTime(120, t); b.frequency.exponentialRampToValueAtTime(40, t + 0.5);
+  env(bg, t, 0.005, 0.2 + tier * 0.12, 0.5 + tier * 0.2); b.connect(bg).connect(master); b.start(t); b.stop(t + 1.5);
+  const n = noise(0.4), nf = ac.createBiquadFilter(), ng = ac.createGain(); nf.type = "lowpass"; nf.frequency.value = 1800;
+  env(ng, t, 0.005, 0.15 + tier * 0.05, 0.35); n.connect(nf).connect(ng).connect(master); n.start(t);
+  const notes = { 1: [[72, 0]], 2: [[72, 0], [79, 0.09]], 3: [[72, 0], [76, 0.08], [79, 0.16], [84, 0.24]],
+    4: [[60, 0], [64, 0.1], [67, 0.2], [72, 0.3], [76, 0.4], [79, 0.5], [84, 0.62]], 5: [[72, 0], [79, 0.1], [84, 0.2], [91, 0.3]] }[tier];
+  for (const [m, dt] of notes) bell(N(m), t + dt, tier === 4 ? 0.2 : 0.25, 1.4 + tier * 0.4);
+  if (tier >= 3) for (let i = 0; i < 10 + tier * 6; i++) bell(N(84 + Math.floor(Math.random() * 15)), t + 0.3 + Math.random() * (tier * 0.5), 0.04, 0.6);
+  if (tier === 4) { // Akkord-Fläche für Legendary
+    for (const m of [48, 55, 60, 64, 67]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = N(m);
+      g.gain.setValueAtTime(0.0001, t + 0.55); g.gain.exponentialRampToValueAtTime(0.05, t + 0.9); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.8);
+      o.connect(g).connect(master); o.start(t + 0.55); o.stop(t + 4); }
+  }
+}
+
+// ---------- Partikel ----------
+const cv = document.getElementById("fx"), cx = cv.getContext("2d");
+let parts = [];
+function resize() { cv.width = innerWidth; cv.height = innerHeight; } resize(); addEventListener("resize", resize);
+function explode(x, y, color, count, speed) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2, v = speed * (0.3 + Math.random());
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, size: 2 + Math.random() * 5, color: Math.random() < 0.3 ? "#fff" : color, star: Math.random() < 0.4 });
+  }
+}
+function bubbles(x, y, w, color, count) {
+  for (let i = 0; i < count; i++) parts.push({ x: x + (Math.random() - 0.5) * w, y: y + Math.random() * 80, vx: (Math.random() - 0.5) * 0.6, vy: -1 - Math.random() * 2.5, life: 1, size: 3 + Math.random() * 7, color, bubble: true });
+}
+(function loop() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter((p) => p.life > 0);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; if (!p.bubble) { p.vy += 0.12; p.vx *= 0.985; } p.life -= p.bubble ? 0.008 : 0.012;
+    cx.globalAlpha = Math.max(0, p.life);
+    if (p.bubble) { cx.strokeStyle = p.color; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(p.x, p.y, p.size, 0, 7); cx.stroke(); }
+    else if (p.star) { cx.fillStyle = p.color; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.life * 6); const s = p.size * 1.6;
+      cx.beginPath(); for (let k = 0; k < 8; k++) { const r = k % 2 ? s * 0.35 : s; cx.lineTo(Math.cos(k * Math.PI / 4) * r, Math.sin(k * Math.PI / 4) * r); } cx.fill(); cx.restore(); }
+    else { cx.fillStyle = p.color; cx.beginPath(); cx.arc(p.x, p.y, Math.max(0, p.size * p.life), 0, 7); cx.fill(); }
+  }
+  cx.globalAlpha = 1; requestAnimationFrame(loop);
+})();
+
+// ---------- Ablauf einer Ziehung ----------
 async function show(d) {
   const card = data.cards[d.card_id];
   if (!card) return;
-  const v = (await sb.from("viewers").select("display_name").eq("twitch_id", d.twitch_id).maybeSingle()).data;
-  const col = COLORS[card.tier];
+  const v = d.name ? { display_name: d.name } : (await sb.from("viewers").select("display_name").eq("twitch_id", d.twitch_id).maybeSingle()).data;
+  const tier = card.tier, col = COLORS[tier];
+  const charge = 0.9 + tier * 0.45; // je seltener, desto länger die Spannung
   const label = card.person_id ? data.persons[card.person_id]?.name : card.title;
-  stage.innerHTML = `<div class="flip" style="--c:${col}"><div class="burst"></div><div class="inner"><div class="face cw" style="--k:${K}">${backHTML()}</div><div class="face front cw" style="--k:${K}">${cardHTML(card, data)}</div></div></div>
-    <div class="who" style="--c:${col}">${esc(v?.display_name || "Jemand")} zieht <b>${esc(label)}</b><small>${TIERS[card.tier]}${d.bumped ? " · ✨ Glückstreffer!" : ""}${d.is_new ? " · NEU" : ""}${d.source === "upgrade" ? " · aufgewertet" : ""}</small></div>`;
-  const flip = stage.querySelector(".flip");
-  await sleep(50); flip.classList.add("show");
-  await sleep(1200); stage.querySelector(".inner").classList.add("turn");
-  await sleep(500); stage.querySelector(".burst").classList.add("go"); stage.querySelector(".who").classList.add("show");
+  stage.classList.remove("out");
+  stage.style.setProperty("--c", col);
+  stage.innerHTML = `<div class="wrap"><div class="rays"></div><div class="flip" style="--cd:${charge}s"><div class="glow"></div><div class="burst"></div><div class="inner"><div class="face cw" style="--k:${K}">${backHTML()}</div><div class="face front cw" style="--k:${K}">${cardHTML(card, data)}<div class="shine"></div></div></div></div></div>
+    <div class="who">${esc(v?.display_name || "Jemand")} zieht <b>${esc(label)}</b><small>${TIERS[tier]}${d.bumped ? " · ✨ Glückstreffer!" : ""}${d.is_new ? " · NEU" : ""}${d.source === "upgrade" ? " · aufgewertet" : ""}</small></div>`;
+  const flip = stage.querySelector(".flip"), $ = (s) => stage.querySelector(s);
+  await sleep(30); flip.classList.add("in"); whoosh();
+  await sleep(800);
+  flip.classList.remove("in"); flip.classList.add("charge"); riser(charge, tier);
+  const r0 = flip.getBoundingClientRect();
+  const bub = setInterval(() => bubbles(r0.left + r0.width / 2, r0.bottom, r0.width, col, tier), 120);
+  await sleep(charge * 1000);
+  clearInterval(bub);
+  flip.classList.remove("charge"); flip.classList.add("done");
+  $(".inner").classList.add("turn"); impact(tier);
+  await sleep(280);
+  const r = flip.getBoundingClientRect();
+  $(".burst").classList.add("go"); $(".shine").classList.add("go");
+  explode(r.left + r.width / 2, r.top + r.height / 2, col, [0, 25, 55, 110, 220, 140][tier], 3 + tier * 1.6);
+  if (tier >= 3) $(".rays").classList.add("go");
+  if (tier >= 4) { const f = document.getElementById("flash"); f.style.setProperty("--c", col); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+    setTimeout(() => explode(r.left + r.width / 2, r.top + r.height / 3, "#fff", 80, 9), 450); }
+  await sleep(250); $(".who").classList.add("show");
   await sleep(HOLD);
-  flip.classList.add("out"); stage.querySelector(".who").classList.remove("show");
-  await sleep(800); stage.innerHTML = "";
+  stage.classList.add("out");
+  await sleep(700); stage.innerHTML = ""; stage.classList.remove("out");
 }
 
 async function pump() {
@@ -77,7 +213,15 @@ function push(d) {
 }
 
 await load();
-if (q.get("test")) {
+if (q.get("bg")) document.body.classList.add("bg");
+if (q.get("demo")) {
+  // Vorschau zum Anschauen im Browser: alle Stufen nacheinander (Klick nötig, damit der Browser Ton erlaubt)
+  const tap = document.createElement("div"); tap.id = "tap"; tap.textContent = "▶ Klicken zum Starten (mit Ton)"; document.body.append(tap);
+  await new Promise((res) => tap.onclick = res); tap.remove(); audio();
+  const pick = (t) => { const l = Object.values(data.cards).filter((c) => c.tier === t && c.drawable); return l[Math.floor(Math.random() * l.length)]; };
+  let i = 0;
+  for (const t of [1, 2, 3, 4, 1, 2, 3, 4]) { const c = pick(t); if (c) push({ id: -100 - i++, card_id: c.id, twitch_id: "0", name: "Vorschau", is_new: true, source: "test" }); }
+} else if (q.get("test")) {
   const any = Object.values(data.cards).find((c) => c.tier === +(q.get("test")) ) || Object.values(data.cards)[0];
   push({ id: -1, card_id: any.id, twitch_id: "0", bumped: true, is_new: true, source: "test" });
 }
