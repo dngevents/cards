@@ -7,7 +7,15 @@ export const EVENTSUB_SECRET = Deno.env.get("EVENTSUB_SECRET")!;
 export const FN_BASE = `${Deno.env.get("SUPABASE_URL")}/functions/v1`;
 export const SITE = "https://cards.daedalcraft.com";
 
-export const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+function serviceKey(): string {
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legacy) return legacy;
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    return keys.default ?? Object.values(keys)[0];
+  } catch { return ""; }
+}
+export const db = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey(), {
   auth: { persistSession: false },
 });
 
@@ -18,11 +26,13 @@ export const SCOPES = [
 ];
 
 export async function getInternal<T = any>(key: string): Promise<T | null> {
-  const { data } = await db.from("internal").select("value").eq("key", key).maybeSingle();
+  const { data, error } = await db.from("internal").select("value").eq("key", key).maybeSingle();
+  if (error) throw new Error("Lesen fehlgeschlagen: " + error.message);
   return (data?.value as T) ?? null;
 }
 export async function setInternal(key: string, value: unknown) {
-  await db.from("internal").upsert({ key, value, updated_at: new Date().toISOString() });
+  const { error } = await db.from("internal").upsert({ key, value, updated_at: new Date().toISOString() });
+  if (error) throw new Error("Speichern fehlgeschlagen: " + error.message);
 }
 
 // App-Token (für EventSub-Webhooks)
