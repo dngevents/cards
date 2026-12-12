@@ -35,12 +35,20 @@ async function cardLabel(cardId: string) {
   return `${(data as any)?.persons?.name ?? data?.title} (${TIER_NAME[data!.tier]})`;
 }
 
+// Generalprobe: Test-Zuschauer "probe-..." laufen komplett still (kein Chat, keine Twitch-Änderungen)
+let quiet = false;
+async function say(message: string) {
+  if (quiet) { console.log("[still]", message); return; }
+  await chat(message);
+}
+
 async function announce(name: string, res: { card_id: string; bumped: boolean; is_new: boolean }) {
   const label = await cardLabel(res.card_id);
-  await chat(`🔱 ${name} zieht ${label}${res.bumped ? " ✨ Glückstreffer, eine Stufe höher!" : ""}${res.is_new ? " NEU!" : ""}`);
+  await say(`🔱 ${name} zieht ${label}${res.bumped ? " ✨ Glückstreffer, eine Stufe höher!" : ""}${res.is_new ? " NEU!" : ""}`);
 }
 
 async function handle(type: string, e: any) {
+  quiet = [e.user_id, e.chatter_user_id, e.from_broadcaster_user_id].some((x) => String(x ?? "").startsWith("probe-"));
   switch (type) {
     case "channel.channel_points_custom_reward_redemption.add": {
       const common = await getInternal<any>("reward_common");
@@ -49,11 +57,11 @@ async function handle(type: string, e: any) {
       if (!tier) return;
       const res = await draw(e.user_id, e.user_login, e.user_name, tier, "channel_points");
       const b = await broadcaster();
-      await helix(`channel_points/custom_rewards/redemptions?broadcaster_id=${b.id}&reward_id=${e.reward.id}&id=${e.id}`, {
+      if (!quiet) await helix(`channel_points/custom_rewards/redemptions?broadcaster_id=${b.id}&reward_id=${e.reward.id}&id=${e.id}`, {
         method: "PATCH", body: JSON.stringify({ status: res ? "FULFILLED" : "CANCELED" }),
       }, b.token).catch((x) => console.error(x));
       if (res) await announce(e.user_name, res);
-      else await chat(`@${e.user_name} Limit für diesen Stream erreicht, deine Punkte sind zurück.`);
+      else await say(`@${e.user_name} Limit für diesen Stream erreicht, deine Punkte sind zurück.`);
       return;
     }
     case "channel.cheer": {
@@ -108,7 +116,7 @@ async function handle(type: string, e: any) {
         return;
       }
       if (text === "!cards" || text === "!karten") {
-        await chat(`@${e.chatter_user_name} Deine Sammlung: ${SITE}/#/u/${e.chatter_user_login}`);
+        await say(`@${e.chatter_user_name} Deine Sammlung: ${SITE}/#/u/${e.chatter_user_login}`);
       }
       // Silvester: wer zwischen 23:55 und 00:05 (Schweizer Zeit) schreibt, ist "dabei"
       const now = new Date();

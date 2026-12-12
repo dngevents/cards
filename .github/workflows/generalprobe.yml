@@ -1,0 +1,23 @@
+name: Generalprobe (unsichtbar)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/generalprobe.py", ".github/workflows/generalprobe.yml"]
+
+concurrency: supabase-deploy
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generalprobe mit Test-Zuschauern
+        env:
+          PROJECT_REF: jcvulsjtfpaewnfpzxgv
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+        run: |
+          export PUBLIC_KEY=$(sed -n 's/.*SUPABASE_KEY = "\(.*\)".*/\1/p' js/config.js)
+          python3 tools/generalprobe.py

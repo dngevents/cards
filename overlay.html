@@ -72,7 +72,7 @@ async function pump() {
   busy = false;
 }
 function push(d) {
-  if (!d || done.has(d.id) || d.source === "event") return;
+  if (!d || done.has(d.id) || d.source === "event" || String(d.twitch_id).startsWith("probe-")) return;
   done.add(d.id); queue.push(d); pump();
 }
 

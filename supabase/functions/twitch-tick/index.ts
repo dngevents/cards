@@ -2,7 +2,7 @@
 //  tick      alle 5 Min: Zuschauzeit + Streams für alle im Chat, Raid-Mitglieder
 //  followers täglich: "Follower since" für alle Follower nachziehen
 //  newyear   31.12. 24:00: geheime Karte "Gemeinsam ins Jahr"
-import { broadcaster, chat, db, getInternal, helix } from "../_shared/twitch.ts";
+import { appToken, broadcaster, chat, db, getInternal, helix } from "../_shared/twitch.ts";
 
 async function chatters(b: { id: string; token: string }) {
   const all: { id: string; login: string; name: string }[] = [];
@@ -41,6 +41,19 @@ Deno.serve(async (req) => {
     return new Response(`ok ${data}`);
   }
 
+  if (mode === "check") {
+    // Generalprobe: Twitch-Verbindung prüfen, ohne etwas zu verändern
+    const live = (await helix(`streams?user_id=${b.id}`, {}, b.token)).data.length > 0;
+    const n = (await chatters(b)).length;
+    const rw = await helix(`channel_points/custom_rewards?broadcaster_id=${b.id}&only_manageable_rewards=true`, {}, b.token);
+    const subs = await helix("eventsub/subscriptions", {}, await appToken());
+    return Response.json({
+      login: b.login, live, chatters: n,
+      rewards: rw.data.map((r: any) => ({ title: r.title, enabled: r.is_enabled, cost: r.cost })),
+      eventsub: subs.data.map((s: any) => `${s.type}:${s.status}`),
+    });
+  }
+
   if (mode === "followers") {
     let cursor = "", n = 0;
     do {
@@ -54,16 +67,18 @@ Deno.serve(async (req) => {
     return new Response(`followers ${n}`);
   }
 
-  if (mode === "newyear") {
+  if (mode === "newyear" || mode === "newyear-probe") {
+    const probe = mode === "newyear-probe"; // Generalprobe: nur Test-Zuschauer, kein Chat
     const people = new Map<string, { login: string; name: string }>();
-    for (const c of await chatters(b)) people.set(c.id, { login: c.login, name: c.name });
-    const { data: wrote } = await db.from("internal").select("key, value").like("key", "ny:%");
+    if (!probe) for (const c of await chatters(b)) people.set(c.id, { login: c.login, name: c.name });
+    const { data: wrote } = await db.from("internal").select("key, value").like("key", probe ? "ny:probe-%" : "ny:%");
     for (const w of wrote ?? []) people.set(w.key.slice(3), w.value as any);
     let n = 0;
     for (const [id, p] of people) {
       const { data } = await db.rpc("give_card", { p_twitch_id: id, p_login: p.login, p_display: p.name, p_card_id: "gemeinsam-ins-jahr", p_source: "event" });
       if (data) n++;
     }
+    if (probe) return new Response(`newyear ${n}`);
     await chat(`🎆 Frohes neues Jahr! ${n} von euch haben die geheime Karte „Gemeinsam ins Jahr“ bekommen. Schaut nach: cards.daedalcraft.com`);
     return new Response(`newyear ${n}`);
   }
