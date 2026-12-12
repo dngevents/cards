@@ -14,10 +14,10 @@ def q(v):
 
 out = ["-- automatisch erzeugt aus data/cards.json (tools/gen_seed.py)"]
 for p in data["persons"]:
-    out.append("insert into public.persons (id, nr, name, subtitle, twitch_login, active) values "
-               f"({q(p['id'])}, {q(p.get('nr'))}, {q(p['name'])}, {q(p.get('subtitle'))}, {q(p.get('twitch_login'))}, {q(p.get('active', True))}) "
+    out.append("insert into public.persons (id, nr, name, subtitle, twitch_login, active, memorial) values "
+               f"({q(p['id'])}, {q(p.get('nr'))}, {q(p['name'])}, {q(p.get('subtitle'))}, {q(p.get('twitch_login'))}, {q(p.get('active', True))}, {q(p.get('memorial', False))}) "
                "on conflict (id) do update set nr = excluded.nr, name = excluded.name, subtitle = excluded.subtitle, "
-               "twitch_login = excluded.twitch_login, active = excluded.active;")
+               "twitch_login = excluded.twitch_login, active = excluded.active, memorial = excluded.memorial;")
 for c in data["cards"]:
     out.append("insert into public.cards (id, person_id, tier, title, subtitle, image, secret, drawable) values "
                f"({q(c['id'])}, {q(c.get('person_id'))}, {c['tier']}, {q(c.get('title'))}, {q(c.get('subtitle'))}, {q(c.get('image'))}, "

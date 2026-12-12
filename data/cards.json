@@ -69,7 +69,8 @@
    "id": "fenris",
    "nr": 10,
    "name": "Fenris",
-   "subtitle": "In Erinnerung"
+   "subtitle": "In Erinnerung",
+   "memorial": true
   },
   {
    "id": "iamnevergrowingup",
