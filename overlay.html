@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Daedal Cards – OBS-Overlay</title>
 <!-- OBS: Browserquelle 1920x1080, URL https://cards.daedalcraft.com/overlay.html
-     Optionen: ?size=0.85 (Kartengrösse)  &pos=right|left|center  &hold=7 (Sekunden)  &test=1..4 (Probekarte)
+     Optionen: ?size=0.85 (Kartengrösse)  &pos=right|left|center  &hold=4 (Sekunden)  &test=1..4 (Probekarte)
                &sound=0 (ohne Ton)  &vol=0.7 (Lautstärke 0-1)  &demo=1 (alle Stufen nacheinander)  &bg=1 (dunkler Hintergrund zum Anschauen)
      Ton in OBS: Browserquelle -> "Audio über OBS steuern" anhaken, dann erscheint sie im Audiomixer. -->
 <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
@@ -30,8 +30,10 @@ body.bg{background:radial-gradient(circle at 50% 40%,#1d2b3a,#05080d)}
 .inner{position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.5,0,.2,1.3)}
 .inner.turn{transform:rotateY(180deg)}
 .face{backface-visibility:hidden}
-.face.front{position:absolute;inset:0;transform:rotateY(180deg);overflow:hidden;border-radius:calc(22px*var(--k))}
-.shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-120%)}
+.face.front{position:absolute;inset:0;transform:rotateY(180deg)}
+.face.cw{width:calc(430px*var(--k));height:calc(640px*var(--k))}
+.shinebox{position:absolute;left:0;top:0;width:calc(430px*var(--k));height:calc(640px*var(--k));overflow:hidden;border-radius:calc(24px*var(--k));pointer-events:none}
+.shine{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-120%)}
 .shine.go{animation:shine 1.1s .1s ease-out forwards}
 @keyframes shine{to{transform:translateX(120%)}}
 .rays{position:absolute;left:50%;top:50%;width:1400px;height:1400px;margin:-700px 0 0 -700px;z-index:-2;opacity:0;pointer-events:none;
@@ -58,7 +60,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none}
 import { SUPABASE_URL, SUPABASE_KEY } from "./js/config.js";
 import { TIERS, esc, cardHTML, backHTML } from "./js/render.js";
 const q = new URLSearchParams(location.search);
-const K = +(q.get("size") || 0.85), HOLD = +(q.get("hold") || 7) * 1000;
+const K = +(q.get("size") || 0.85), HOLD = +(q.get("hold") || 4) * 1000;
 const stage = document.getElementById("stage");
 stage.className = q.get("pos") || "center";
 const COLORS = { 1: "#aab1bb", 2: "#4f8ef0", 3: "#a970ff", 4: "#ffad4a", 5: "#5fffe0" };
@@ -177,7 +179,7 @@ async function show(d) {
   const label = card.person_id ? data.persons[card.person_id]?.name : card.title;
   stage.classList.remove("out");
   stage.style.setProperty("--c", col);
-  stage.innerHTML = `<div class="wrap"><div class="rays"></div><div class="flip" style="--cd:${charge}s"><div class="glow"></div><div class="burst"></div><div class="inner"><div class="face cw" style="--k:${K}">${backHTML()}</div><div class="face front cw" style="--k:${K}">${cardHTML(card, data)}<div class="shine"></div></div></div></div></div>
+  stage.innerHTML = `<div class="wrap"><div class="rays"></div><div class="flip" style="--cd:${charge}s"><div class="glow"></div><div class="burst"></div><div class="inner"><div class="face cw" style="--k:${K}">${backHTML()}</div><div class="face front cw" style="--k:${K}">${cardHTML(card, data)}<div class="shinebox"><div class="shine"></div></div></div></div></div></div>
     <div class="who">${esc(v?.display_name || "Jemand")} zieht <b>${esc(label)}</b><small>${TIERS[tier]}${d.bumped ? " · ✨ Glückstreffer!" : ""}${d.is_new ? " · NEU" : ""}${d.source === "upgrade" ? " · aufgewertet" : ""}</small></div>`;
   const flip = stage.querySelector(".flip"), $ = (s) => stage.querySelector(s);
   await sleep(30); flip.classList.add("in"); whoosh();
