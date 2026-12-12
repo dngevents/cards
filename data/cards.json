@@ -145,13 +145,6 @@
    "twitch_login": "thejocraft"
   },
   {
-   "id": "krizz",
-   "nr": 21,
-   "name": "Krizz",
-   "subtitle": null,
-   "twitch_login": "krizzmania"
-  },
-  {
    "id": "space",
    "nr": 22,
    "name": "Space",
@@ -747,30 +740,6 @@
    "person_id": "thejocraft",
    "tier": 4,
    "image": "img/cards/thejocraft-4.jpg"
-  },
-  {
-   "id": "krizz-1",
-   "person_id": "krizz",
-   "tier": 1,
-   "image": "img/cards/krizz-1.jpg"
-  },
-  {
-   "id": "krizz-2",
-   "person_id": "krizz",
-   "tier": 2,
-   "image": "img/cards/krizz-2.jpg"
-  },
-  {
-   "id": "krizz-3",
-   "person_id": "krizz",
-   "tier": 3,
-   "image": "img/cards/krizz-3.jpg"
-  },
-  {
-   "id": "krizz-4",
-   "person_id": "krizz",
-   "tier": 4,
-   "image": "img/cards/krizz-4.jpg"
   },
   {
    "id": "space-1",
