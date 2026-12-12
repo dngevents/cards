@@ -126,12 +126,15 @@ def main():
     check("Geheime Karte in der Sammlung", ny == 1)
 
     s = sql("select * from viewer_stats where twitch_id='probe-1'")[0]
-    check("Chat-Nachrichten gezählt", s["chat_messages"] == 4, str(s["chat_messages"]))
+    check("Chat-Nachrichten gezählt, Befehle nicht", s["chat_messages"] == 2, str(s["chat_messages"]))
     check("Sub-Monate", s["sub_months"] == 7, str(s["sub_months"]))
     check("Follower seit", str(s["follower_since"]).startswith("2025-03-01"), str(s["follower_since"]))
     check("Zuschauzeit + Streams", s["watch_minutes"] == 10 and s["streams_watched"] == 1, f"{s['watch_minutes']} Min, {s['streams_watched']} Streams")
-    y = sql("select year, watch_minutes from viewer_stats_year where twitch_id='probe-1'")
+    y = sql("select * from viewer_stats_year where twitch_id='probe-1'")
     check("Zuschauzeit pro Jahr", y and y[0]["watch_minutes"] == 10, str(y))
+    yy = y[0] if y else {}
+    check("Jahreswerte: Chat 2, Bits 300, Geschenk-Subs 5, Subs 1, Streams 1",
+          (yy.get("chat_messages"), yy.get("bits"), yy.get("subs_gifted"), yy.get("subs"), yy.get("streams")) == (2, 300, 5, 1, 1), str(yy))
     r2 = sql("select raids_joined from viewer_stats where twitch_id='probe-2'")
     check("Raid gezählt", r2 and r2[0]["raids_joined"] == 1, str(r2))
 

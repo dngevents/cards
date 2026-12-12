@@ -67,6 +67,7 @@ async function handle(type: string, e: any) {
     }
     case "channel.cheer": {
       if (e.is_anonymous || !e.user_id) return;
+      await db.rpc("add_year", { p_twitch_id: e.user_id, p_login: e.user_login, p_display: e.user_name, p_field: "bits", p_n: e.bits });
       const n = Math.floor(e.bits / 100);
       for (let i = 0; i < n; i++) {
         const res = await draw(e.user_id, e.user_login, e.user_name, 3, "bits");
@@ -76,6 +77,7 @@ async function handle(type: string, e: any) {
     }
     case "channel.subscription.gift": {
       if (e.is_anonymous || !e.user_id) return;
+      await db.rpc("add_year", { p_twitch_id: e.user_id, p_login: e.user_login, p_display: e.user_name, p_field: "subs_gifted", p_n: e.total });
       const n = Math.floor(e.total / 5);
       for (let i = 0; i < n; i++) {
         const res = await draw(e.user_id, e.user_login, e.user_name, 4, "subs");
@@ -84,9 +86,11 @@ async function handle(type: string, e: any) {
       return;
     }
     case "channel.subscribe":
+      if (!e.is_gift) await db.rpc("add_year", { p_twitch_id: e.user_id, p_login: e.user_login, p_display: e.user_name, p_field: "subs", p_n: 1 });
       await db.rpc("set_stat", { p_twitch_id: e.user_id, p_login: e.user_login, p_display: e.user_name, p_sub_months: 1 });
       return;
     case "channel.subscription.message":
+      await db.rpc("add_year", { p_twitch_id: e.user_id, p_login: e.user_login, p_display: e.user_name, p_field: "subs", p_n: 1 });
       await db.rpc("set_stat", { p_twitch_id: e.user_id, p_login: e.user_login, p_display: e.user_name, p_sub_months: e.cumulative_months ?? 1 });
       return;
     case "channel.follow":
@@ -95,6 +99,7 @@ async function handle(type: string, e: any) {
     case "channel.raid":
       // Twitch meldet nur, wer den Raid anführt (nicht, wer mitkommt)
       await db.rpc("set_stat", { p_twitch_id: e.from_broadcaster_user_id, p_login: e.from_broadcaster_user_login, p_display: e.from_broadcaster_user_name, p_raid_inc: 1 });
+      await db.rpc("add_year", { p_twitch_id: e.from_broadcaster_user_id, p_login: e.from_broadcaster_user_login, p_display: e.from_broadcaster_user_name, p_field: "raids", p_n: 1 });
       return;
     case "stream.online":
       await db.from("streams").upsert({ id: e.id, started_at: e.started_at });
@@ -105,8 +110,9 @@ async function handle(type: string, e: any) {
     case "channel.chat.message": {
       const b = await broadcaster();
       if (e.chatter_user_id === b.id && (e.message?.text?.startsWith("🔱") || e.message?.text?.startsWith("🔧"))) return; // eigene Ansagen nicht zählen
-      await db.rpc("count_chat", { p_twitch_id: e.chatter_user_id, p_login: e.chatter_user_login, p_display: e.chatter_user_name });
       const text = (e.message?.text ?? "").trim().toLowerCase();
+      // Befehle (!...) sind keine Chatnachrichten und zählen nicht
+      if (!text.startsWith("!")) await db.rpc("count_chat", { p_twitch_id: e.chatter_user_id, p_login: e.chatter_user_login, p_display: e.chatter_user_name });
       // Testbefehl nur für Streamer/Mods: !testkarte common|rare|epic|legendary
       const isMod = (e.badges ?? []).some((x: any) => x.set_id === "broadcaster" || x.set_id === "moderator");
       if (isMod && text.startsWith("!testkarte")) {
