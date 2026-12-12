@@ -1,13 +1,30 @@
 // Einmalig vom Kanal-Konto (daedalcraft) aufrufen: verbindet den Kanal,
 // legt die Kanalpunkte-Belohnungen und die EventSub-Abos an.
-import { appToken, broadcaster, CLIENT_ID, CLIENT_SECRET, EVENTSUB_SECRET, FN_BASE, getInternal, helix, SCOPES, setInternal } from "../_shared/twitch.ts";
+import { appToken, broadcaster, CLIENT_ID, CLIENT_SECRET, EVENTSUB_SECRET, FN_BASE, helix, SCOPES, setInternal, SITE } from "../_shared/twitch.ts";
 
 const SELF = `${FN_BASE}/twitch-connect`;
 
-const page = (title: string, body: string) =>
-  new Response(`<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
-  <body style="background:#121218;color:#eee;font-family:system-ui;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.5"><h1>${title}</h1>${body}</body>`,
-    { headers: { "Content-Type": "text/html; charset=utf-8" } });
+// Ergebnis auf der Website anzeigen (Supabase liefert HTML aus Functions nur als Text aus)
+const page = (title: string, lines: string[]) => {
+  const u = new URL(`${SITE}/verbunden.html`);
+  u.searchParams.set("t", title);
+  for (const l of lines) u.searchParams.append("l", l);
+  return Response.redirect(u.toString(), 302);
+};
+
+// zustandsloses "state" (signierter Zeitstempel), damit mehrfaches Laden nicht stört
+const enc = new TextEncoder();
+async function sign(v: string) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(EVENTSUB_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode("state:" + v)));
+  return [...mac].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function makeState() { const t = String(Date.now()); return `${t}.${await sign(t)}`; }
+async function checkState(s: string | null) {
+  if (!s) return false;
+  const [t, m] = s.split(".");
+  return m === (await sign(t)) && Date.now() - Number(t) < 15 * 60_000;
+}
 
 const REWARDS = [
   { key: "reward_common", tier: 1, title: "Atlantis-Karte: Common", cost: 100, max: 10, color: "#9AA1AB" },
@@ -74,35 +91,36 @@ Deno.serve(async (req) => {
   const code = url.searchParams.get("code");
   try {
     if (!code) {
-      const state = crypto.randomUUID();
-      await setInternal("oauth_state", state);
+      const state = await makeState();
       const auth = new URL("https://id.twitch.tv/oauth2/authorize");
       auth.search = new URLSearchParams({ client_id: CLIENT_ID, redirect_uri: SELF, response_type: "code", scope: SCOPES.join(" "), state, force_verify: "true" }).toString();
       return Response.redirect(auth.toString(), 302);
     }
-    if (url.searchParams.get("state") !== (await getInternal("oauth_state"))) return page("Fehler", "<p>Ungültiger Ablauf, bitte nochmal starten.</p>");
+    if (!(await checkState(url.searchParams.get("state")))) return page("Fehler", ["Der Link ist abgelaufen, bitte den Verbindungs-Link nochmal öffnen."]);
     const r = await fetch("https://id.twitch.tv/oauth2/token", {
       method: "POST",
       body: new URLSearchParams({ client_id: CLIENT_ID, client_secret: CLIENT_SECRET, code, grant_type: "authorization_code", redirect_uri: SELF }),
     });
     const tok = await r.json();
-    if (!tok.access_token) return page("Fehler", `<pre>${JSON.stringify(tok)}</pre>`);
+    if (!tok.access_token) return page("Fehler", ["Twitch-Anmeldung fehlgeschlagen: " + (tok.message ?? JSON.stringify(tok))]);
     const me = await helix("users", {}, tok.access_token);
     const u = me.data[0];
     const expected = (Deno.env.get("TWITCH_CHANNEL") || "daedalcraft").toLowerCase();
     if (u.login.toLowerCase() !== expected) {
-      return page("Falsches Konto", `<p>Angemeldet als <b>${u.login}</b>. Bitte mit dem Kanal-Konto <b>${expected}</b> verbinden.</p>`);
+      return page("Falsches Konto", [`Angemeldet als ${u.login}. Bitte bei Twitch mit dem Kanal-Konto ${expected} einloggen und den Link nochmal öffnen.`]);
     }
     await setInternal("broadcaster", { id: u.id, login: u.login, token: tok.access_token, refresh: tok.refresh_token, exp: Date.now() + tok.expires_in * 1000 });
     const b = await broadcaster();
     let rewards: string[] = [], rewardErr = "";
     try { rewards = await ensureRewards(b); } catch (e) { rewardErr = (e as Error).message; }
     const es = await ensureEventSub(b);
-    return page("Kanal verbunden ✅", `<p>Kanal <b>${u.display_name}</b> ist mit Daedal Cards verbunden.</p>
-      <h3>Kanalpunkte-Belohnungen</h3>${rewards.length ? `<ul>${rewards.map((x) => `<li>${x}</li>`).join("")}</ul>` : `<p>⚠️ ${rewardErr}</p>`}
-      <h3>Twitch-Ereignisse</h3><p>${es.ok.length} von ${es.ok.length + es.bad.length} aktiv.</p>${es.bad.length ? `<pre>${es.bad.join("\n")}</pre>` : ""}
-      <p>Du kannst dieses Fenster schliessen.</p>`);
+    return page("Kanal verbunden ✅", [
+      `Kanal ${u.display_name} ist mit Daedal Cards verbunden.`,
+      ...(rewards.length ? rewards.map((x) => "Belohnung: " + x + " (ausgeschaltet)") : ["⚠️ Belohnungen: " + rewardErr]),
+      `Twitch-Ereignisse: ${es.ok.length} von ${es.ok.length + es.bad.length} aktiv.`,
+      ...es.bad.map((x) => "⚠️ " + x),
+    ]);
   } catch (e) {
-    return page("Fehler", `<pre>${(e as Error).message}</pre>`);
+    return page("Fehler", [(e as Error).message]);
   }
 });

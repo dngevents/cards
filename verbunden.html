@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daedal Cards – Kanal</title>
+<style>body{background:#121218;color:#eee;font-family:system-ui,sans-serif;max-width:680px;margin:40px auto;padding:0 16px;line-height:1.5}li{margin:6px 0}</style></head>
+<body><h1 id="t"></h1><ul id="l"></ul><p style="color:#8a8ca0">Du kannst dieses Fenster schliessen.</p>
+<script>
+const q = new URLSearchParams(location.search);
+document.getElementById("t").textContent = q.get("t") || "Daedal Cards";
+for (const l of q.getAll("l")) { const li = document.createElement("li"); li.textContent = l; document.getElementById("l").append(li); }
+</script></body></html>
