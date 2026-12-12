@@ -161,6 +161,62 @@
    "nr": 26,
    "name": "Laautschi",
    "subtitle": null
+  },
+  {
+   "id": "tenacioustasha",
+   "nr": 27,
+   "name": "tenacioustasha",
+   "subtitle": null,
+   "twitch_login": "tenacioustasha"
+  },
+  {
+   "id": "nedooko",
+   "nr": 28,
+   "name": "nedooko",
+   "subtitle": null,
+   "twitch_login": "nedooko"
+  },
+  {
+   "id": "shestrying33",
+   "nr": 29,
+   "name": "shestrying33",
+   "subtitle": null,
+   "twitch_login": "shestrying33"
+  },
+  {
+   "id": "rehabking",
+   "nr": 30,
+   "name": "rehabking",
+   "subtitle": null,
+   "twitch_login": "rehabking"
+  },
+  {
+   "id": "gamenhobby",
+   "nr": 31,
+   "name": "gamenhobby",
+   "subtitle": null,
+   "twitch_login": "gamenhobby"
+  },
+  {
+   "id": "neostakogo",
+   "nr": 32,
+   "name": "neostakogo",
+   "subtitle": null,
+   "twitch_login": "neostakogo"
+  },
+  {
+   "id": "frnightangel",
+   "nr": 33,
+   "name": "FrNightAngel",
+   "subtitle": null,
+   "twitch_login": null
+  },
+  {
+   "id": "rebel-majesty",
+   "nr": 34,
+   "name": "Rebel Majesty",
+   "subtitle": null,
+   "twitch_login": null
   }
  ],
  "cards": [
@@ -811,6 +867,198 @@
    "person_id": "laautschi",
    "tier": 4,
    "image": "img/cards/laautschi-4.jpg"
+  },
+  {
+   "id": "tenacioustasha-1",
+   "person_id": "tenacioustasha",
+   "tier": 1,
+   "image": "img/cards/tenacioustasha-1.jpg"
+  },
+  {
+   "id": "tenacioustasha-2",
+   "person_id": "tenacioustasha",
+   "tier": 2,
+   "image": "img/cards/tenacioustasha-2.jpg"
+  },
+  {
+   "id": "tenacioustasha-3",
+   "person_id": "tenacioustasha",
+   "tier": 3,
+   "image": "img/cards/tenacioustasha-3.jpg"
+  },
+  {
+   "id": "tenacioustasha-4",
+   "person_id": "tenacioustasha",
+   "tier": 4,
+   "image": "img/cards/tenacioustasha-4.jpg"
+  },
+  {
+   "id": "nedooko-1",
+   "person_id": "nedooko",
+   "tier": 1,
+   "image": "img/cards/nedooko-1.jpg"
+  },
+  {
+   "id": "nedooko-2",
+   "person_id": "nedooko",
+   "tier": 2,
+   "image": "img/cards/nedooko-2.jpg"
+  },
+  {
+   "id": "nedooko-3",
+   "person_id": "nedooko",
+   "tier": 3,
+   "image": "img/cards/nedooko-3.jpg"
+  },
+  {
+   "id": "nedooko-4",
+   "person_id": "nedooko",
+   "tier": 4,
+   "image": "img/cards/nedooko-4.jpg"
+  },
+  {
+   "id": "shestrying33-1",
+   "person_id": "shestrying33",
+   "tier": 1,
+   "image": "img/cards/shestrying33-1.jpg"
+  },
+  {
+   "id": "shestrying33-2",
+   "person_id": "shestrying33",
+   "tier": 2,
+   "image": "img/cards/shestrying33-2.jpg"
+  },
+  {
+   "id": "shestrying33-3",
+   "person_id": "shestrying33",
+   "tier": 3,
+   "image": "img/cards/shestrying33-3.jpg"
+  },
+  {
+   "id": "shestrying33-4",
+   "person_id": "shestrying33",
+   "tier": 4,
+   "image": "img/cards/shestrying33-4.jpg"
+  },
+  {
+   "id": "rehabking-1",
+   "person_id": "rehabking",
+   "tier": 1,
+   "image": "img/cards/rehabking-1.jpg"
+  },
+  {
+   "id": "rehabking-2",
+   "person_id": "rehabking",
+   "tier": 2,
+   "image": "img/cards/rehabking-2.jpg"
+  },
+  {
+   "id": "rehabking-3",
+   "person_id": "rehabking",
+   "tier": 3,
+   "image": "img/cards/rehabking-3.jpg"
+  },
+  {
+   "id": "rehabking-4",
+   "person_id": "rehabking",
+   "tier": 4,
+   "image": "img/cards/rehabking-4.jpg"
+  },
+  {
+   "id": "gamenhobby-1",
+   "person_id": "gamenhobby",
+   "tier": 1,
+   "image": "img/cards/gamenhobby-1.jpg"
+  },
+  {
+   "id": "gamenhobby-2",
+   "person_id": "gamenhobby",
+   "tier": 2,
+   "image": "img/cards/gamenhobby-2.jpg"
+  },
+  {
+   "id": "gamenhobby-3",
+   "person_id": "gamenhobby",
+   "tier": 3,
+   "image": "img/cards/gamenhobby-3.jpg"
+  },
+  {
+   "id": "gamenhobby-4",
+   "person_id": "gamenhobby",
+   "tier": 4,
+   "image": "img/cards/gamenhobby-4.jpg"
+  },
+  {
+   "id": "neostakogo-1",
+   "person_id": "neostakogo",
+   "tier": 1,
+   "image": "img/cards/neostakogo-1.jpg"
+  },
+  {
+   "id": "neostakogo-2",
+   "person_id": "neostakogo",
+   "tier": 2,
+   "image": "img/cards/neostakogo-2.jpg"
+  },
+  {
+   "id": "neostakogo-3",
+   "person_id": "neostakogo",
+   "tier": 3,
+   "image": "img/cards/neostakogo-3.jpg"
+  },
+  {
+   "id": "neostakogo-4",
+   "person_id": "neostakogo",
+   "tier": 4,
+   "image": "img/cards/neostakogo-4.jpg"
+  },
+  {
+   "id": "frnightangel-1",
+   "person_id": "frnightangel",
+   "tier": 1,
+   "image": "img/cards/frnightangel-1.jpg"
+  },
+  {
+   "id": "frnightangel-2",
+   "person_id": "frnightangel",
+   "tier": 2,
+   "image": "img/cards/frnightangel-2.jpg"
+  },
+  {
+   "id": "frnightangel-3",
+   "person_id": "frnightangel",
+   "tier": 3,
+   "image": "img/cards/frnightangel-3.jpg"
+  },
+  {
+   "id": "frnightangel-4",
+   "person_id": "frnightangel",
+   "tier": 4,
+   "image": "img/cards/frnightangel-4.jpg"
+  },
+  {
+   "id": "rebel-majesty-1",
+   "person_id": "rebel-majesty",
+   "tier": 1,
+   "image": "img/cards/rebel-majesty-1.jpg"
+  },
+  {
+   "id": "rebel-majesty-2",
+   "person_id": "rebel-majesty",
+   "tier": 2,
+   "image": "img/cards/rebel-majesty-2.jpg"
+  },
+  {
+   "id": "rebel-majesty-3",
+   "person_id": "rebel-majesty",
+   "tier": 3,
+   "image": "img/cards/rebel-majesty-3.jpg"
+  },
+  {
+   "id": "rebel-majesty-4",
+   "person_id": "rebel-majesty",
+   "tier": 4,
+   "image": "img/cards/rebel-majesty-4.jpg"
   },
   {
    "id": "gemeinsam-ins-jahr",
