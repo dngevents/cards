@@ -48,7 +48,17 @@ async function announce(name: string, res: { card_id: string; bumped: boolean; i
   await say(`🔱 ${name} zieht ${label}${res.bumped ? " ✨ Glückstreffer, eine Stufe höher!" : ""}${res.is_new ? " NEU!" : ""}`);
 }
 
+// Bis Silvester 2026 (23:00 Schweizer Zeit) wird NICHTS gezogen und nichts angesagt (Giin 13.12.)
+const OPEN = Date.UTC(2026, 11, 31, 22, 0);
+const locked = () => Date.now() < OPEN;
+
 async function handle(type: string, e: any) {
+  if (locked() && ["channel.cheer", "channel.subscription.gift"].includes(type)) {
+    // Statistik ja, Karten nein
+    if (type === "channel.cheer" && !e.is_anonymous && e.user_id) await db.rpc("add_year", { p_twitch_id: e.user_id, p_login: e.user_login, p_display: e.user_name, p_field: "bits", p_n: e.bits });
+    if (type === "channel.subscription.gift" && !e.is_anonymous && e.user_id) await db.rpc("add_year", { p_twitch_id: e.user_id, p_login: e.user_login, p_display: e.user_name, p_field: "subs_gifted", p_n: e.total });
+    return;
+  }
   quiet = [e.user_id, e.chatter_user_id, e.from_broadcaster_user_id].some((x) => String(x ?? "").startsWith("probe-"));
   switch (type) {
     case "channel.channel_points_custom_reward_redemption.add": {
@@ -56,6 +66,11 @@ async function handle(type: string, e: any) {
       const rare = await getInternal<any>("reward_rare");
       const tier = e.reward.id === common?.id ? 1 : e.reward.id === rare?.id ? 2 : 0;
       if (!tier) return;
+      if (locked()) { // vor Silvester: still zurückerstatten
+        const b = await broadcaster();
+        await helix(`channel_points/custom_rewards/redemptions?broadcaster_id=${b.id}&reward_id=${e.reward.id}&id=${e.id}`, { method: "PATCH", body: JSON.stringify({ status: "CANCELED" }) }, b.token).catch((x) => console.error(x));
+        return;
+      }
       const res = await draw(e.user_id, e.user_login, e.user_name, tier, "channel_points");
       const b = await broadcaster();
       if (!quiet) await helix(`channel_points/custom_rewards/redemptions?broadcaster_id=${b.id}&reward_id=${e.reward.id}&id=${e.id}`, {
@@ -115,14 +130,14 @@ async function handle(type: string, e: any) {
       if (!text.startsWith("!")) await db.rpc("count_chat", { p_twitch_id: e.chatter_user_id, p_login: e.chatter_user_login, p_display: e.chatter_user_name });
       // Testbefehl nur für Streamer/Mods: !testkarte common|rare|epic|legendary
       const isMod = (e.badges ?? []).some((x: any) => x.set_id === "broadcaster" || x.set_id === "moderator");
-      if (isMod && text.startsWith("!testkarte")) {
+      if (isMod && text.startsWith("!testkarte") && !locked()) {
         const word = text.split(/\s+/)[1] ?? "common";
         const tier = ({ common: 1, rare: 2, epic: 3, legendary: 4 } as Record<string, number>)[word] ?? 1;
         const res = await draw(e.chatter_user_id, e.chatter_user_login, e.chatter_user_name, tier, "test");
         if (res) await announce(e.chatter_user_name + " (Test)", res);
         return;
       }
-      if (text === "!cards" || text === "!karten") {
+      if ((text === "!cards" || text === "!karten") && !locked()) {
         await say(`@${e.chatter_user_name} Deine Sammlung: ${SITE}/#/u/${e.chatter_user_login}`);
       }
       // Silvester: wer zwischen 23:55 und 00:05 (Schweizer Zeit) schreibt, ist "dabei"
