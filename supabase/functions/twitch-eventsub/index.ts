@@ -48,8 +48,8 @@ async function announce(name: string, res: { card_id: string; bumped: boolean; i
   await say(`🔱 ${name} zieht ${label}${res.bumped ? " ✨ Glückstreffer, eine Stufe höher!" : ""}${res.is_new ? " NEU!" : ""}`);
 }
 
-// Bis Silvester 2026 (23:00 Schweizer Zeit) wird NICHTS gezogen und nichts angesagt (Giin 13.12.)
-const OPEN = Date.UTC(2026, 11, 31, 22, 0);
+// Bis Silvester 2026 (Mitternacht Schweizer Zeit) wird NICHTS gezogen und nichts angesagt (Giin 13.12.)
+const OPEN = Date.UTC(2026, 11, 31, 23, 0);
 const locked = () => Date.now() < OPEN && !quiet; // Generalprobe darf testen
 
 async function handle(type: string, e: any) {

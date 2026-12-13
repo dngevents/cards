@@ -58,7 +58,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none}
 <script src="js/vendor/supabase-2.120.0.js"></script>
 <script>
 // Gesperrt bis Silvester 2026 (Giin 13.12.): vorher zeigt das Overlay NICHTS an
-if (Date.now() < Date.UTC(2026, 11, 31, 22, 0) && !new URLSearchParams(location.search).get("demo")) { document.documentElement.innerHTML = ""; window.stop(); throw new Error("gesperrt"); }
+if (Date.now() < Date.UTC(2026, 11, 31, 23, 0) && !new URLSearchParams(location.search).get("demo")) { document.documentElement.innerHTML = ""; window.stop(); throw new Error("gesperrt"); }
 </script>
 <script type="module">
 import { SUPABASE_URL, SUPABASE_KEY } from "./js/config.js";
@@ -175,7 +175,7 @@ function bubbles(x, y, w, color, count) {
 
 // ---------- Ablauf einer Ziehung ----------
 async function show(d) {
-  if (Date.now() < Date.UTC(2026, 11, 31, 22, 0) && !q.get("demo")) return;
+  if (Date.now() < Date.UTC(2026, 11, 31, 23, 0) && !q.get("demo")) return;
   const card = data.cards[d.card_id];
   if (!card) return;
   const v = d.name ? { display_name: d.name } : (await sb.from("viewers").select("display_name").eq("twitch_id", d.twitch_id).maybeSingle()).data;
