@@ -50,16 +50,16 @@ async function announce(name: string, res: { card_id: string; bumped: boolean; i
 
 // Bis Silvester 2026 (23:00 Schweizer Zeit) wird NICHTS gezogen und nichts angesagt (Giin 13.12.)
 const OPEN = Date.UTC(2026, 11, 31, 22, 0);
-const locked = () => Date.now() < OPEN;
+const locked = () => Date.now() < OPEN && !quiet; // Generalprobe darf testen
 
 async function handle(type: string, e: any) {
+  quiet = [e.user_id, e.chatter_user_id, e.from_broadcaster_user_id].some((x) => String(x ?? "").startsWith("probe-"));
   if (locked() && ["channel.cheer", "channel.subscription.gift"].includes(type)) {
     // Statistik ja, Karten nein
     if (type === "channel.cheer" && !e.is_anonymous && e.user_id) await db.rpc("add_year", { p_twitch_id: e.user_id, p_login: e.user_login, p_display: e.user_name, p_field: "bits", p_n: e.bits });
     if (type === "channel.subscription.gift" && !e.is_anonymous && e.user_id) await db.rpc("add_year", { p_twitch_id: e.user_id, p_login: e.user_login, p_display: e.user_name, p_field: "subs_gifted", p_n: e.total });
     return;
   }
-  quiet = [e.user_id, e.chatter_user_id, e.from_broadcaster_user_id].some((x) => String(x ?? "").startsWith("probe-"));
   switch (type) {
     case "channel.channel_points_custom_reward_redemption.add": {
       const common = await getInternal<any>("reward_common");
