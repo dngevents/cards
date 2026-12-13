@@ -169,7 +169,9 @@ function locked() {
   const q = new URLSearchParams(location.search);
   if (q.get("vorschau") === "atlantis") localStorage.setItem("dc_preview", "1");
   if (q.get("vorschau") === "aus") localStorage.removeItem("dc_preview");
-  return Date.now() < OPEN_AT && localStorage.getItem("dc_preview") !== "1";
+  // Giin 13.12.: komplett gesperrt, auch keine Vorschau mehr
+  localStorage.removeItem("dc_preview");
+  return Date.now() < OPEN_AT;
 }
 
 async function init() {
