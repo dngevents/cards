@@ -163,8 +163,8 @@ async function route() {
   return viewCollection();
 }
 
-// Bis zum Silvesterstream gesperrt (Mitternacht Schweizer Zeit). Vorschau: ?vorschau=atlantis
-const OPEN_AT = Date.parse("2026-12-31T23:00:00Z");
+// Gesperrt bis 31.12.2026, 19:00 Schweizer Zeit (Giin 21.12.). Vorschau: ?vorschau=atlantis
+const OPEN_AT = Date.parse("2026-12-31T18:00:00Z");
 function locked() {
   const q = new URLSearchParams(location.search);
   if (q.get("vorschau") === "atlantis") localStorage.setItem("dc_preview", "1");
@@ -178,7 +178,7 @@ async function init() {
   if (locked()) {
     document.querySelector("nav").style.visibility = "hidden";
     $("#view").innerHTML = `<div class="center" style="padding:30px 10px"><p style="font-size:clamp(1rem,2.5vw,1.4rem);letter-spacing:.2em;text-transform:uppercase;color:#b9b9cc">Daedal Cards · bald hier</p>
-      <p class="muted">Die Sammlung öffnet am 1. Januar 2027, direkt nach dem Silvesterstream auf <a href="https://twitch.tv/daedalcraft">twitch.tv/daedalcraft</a>.</p><p id="cd" style="font-size:28px;font-weight:800"></p></div>`;
+      <p class="muted">Die Sammlung öffnet am 31. Dezember um 19 Uhr im Silvesterstream auf <a href="https://twitch.tv/daedalcraft">twitch.tv/daedalcraft</a>.</p><p id="cd" style="font-size:28px;font-weight:800"></p></div>`;
     const tick = () => {
       const s = Math.max(0, Math.floor((OPEN_AT - Date.now()) / 1000));
       $("#cd").textContent = `${Math.floor(s / 86400)} Tage ${String(Math.floor(s / 3600) % 24).padStart(2, "0")}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
