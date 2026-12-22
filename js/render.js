@@ -4,7 +4,11 @@ export const STAR = { 1: "sf_normal", 2: "sf_rare", 3: "sf_epic", 4: "sf_legend"
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("de-CH"));
 
-// data = { persons: {id: person}, stats: {login: viewer_stats} }
+// Werte auf den Karten: Jahr 2027 (die Gesamtzahlen in viewer_stats laufen im Hintergrund weiter)
+export const STATS_SELECT = "login, viewer_stats(follower_since, sub_months), viewer_stats_year(year, watch_minutes, chat_messages, streams, raids)";
+export const cardStats = (r) => ({ ...(r.viewer_stats || {}), year: (r.viewer_stats_year || []).find((y) => y.year === 2027) || {} });
+
+// data = { persons: {id: person}, stats: {login: cardStats} }
 export function cardHTML(card, data) {
 
   const p = card.person_id ? data.persons[card.person_id] : null;
@@ -13,13 +17,12 @@ export function cardHTML(card, data) {
   const nr = p ? "V/" + String(p.nr).padStart(2, "0") : "★";
   const st = p && p.twitch_login ? data.stats[p.twitch_login] : null;
   const rows = p ? [
-    ["Watchtime total", st?.watch_minutes != null ? Math.round(st.watch_minutes / 60) + " h" : "–"],
-    ["Watchtime 2027", st?.watch_minutes != null ? Math.round((st.year || 0) / 60) + " h" : "–"],
-    ["Chat messages", fmt(st?.chat_messages)],
-    ["Streams watched", fmt(st?.streams_watched)],
+    ["Watchtime 2027", st ? Math.round((st.year.watch_minutes || 0) / 60) + " h" : "–"],
+    ["Chat messages 2027", st ? fmt(st.year.chat_messages || 0) : "–"],
+    ["Streams 2027", st ? fmt(st.year.streams || 0) : "–"],
+    ["Raids 2027", st ? fmt(st.year.raids || 0) : "–"],
     ["Follower since", st?.follower_since ? new Date(st.follower_since).getFullYear() : "–"],
     ["Sub months", fmt(st?.sub_months)],
-    ["Raids joined", fmt(st?.raids_joined)],
   ] : [["Special card", ""], ["", ""], ["", ""]];
   if (p?.memorial) rows.forEach((r) => (r[1] = "∞"));
   return `<div class="card t${card.tier}"><div class="in">

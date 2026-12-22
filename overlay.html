@@ -79,7 +79,7 @@ if (Date.now() < OPEN_AT && !(Date.now() >= EARLY_AT && sessionStorage.getItem("
 </script>
 <script type="module">
 import { SUPABASE_URL, SUPABASE_KEY } from "./js/config.js";
-import { TIERS, esc, cardHTML, backHTML } from "./js/render.js";
+import { TIERS, esc, cardHTML, backHTML, STATS_SELECT, cardStats } from "./js/render.js";
 import { logName, tierOf } from "./js/logbuch.js";
 const q = new URLSearchParams(location.search);
 const K = +(q.get("size") || 0.85), HOLD = +(q.get("hold") || 4) * 1000;
@@ -95,8 +95,8 @@ async function load() {
   for (const x of c.data || []) data.cards[x.id] = x;
   const logins = Object.values(data.persons).map((x) => x.twitch_login).filter(Boolean);
   if (logins.length) {
-    const v = await sb.from("viewers").select("login, viewer_stats(*), viewer_stats_year(year, watch_minutes)").in("login", logins);
-    for (const r of v.data || []) data.stats[r.login] = { ...(r.viewer_stats || {}), year: (r.viewer_stats_year || []).find((y) => y.year === 2027)?.watch_minutes ?? 0 };
+    const v = await sb.from("viewers").select(STATS_SELECT).in("login", logins);
+    for (const r of v.data || []) data.stats[r.login] = cardStats(r);
   }
 }
 
