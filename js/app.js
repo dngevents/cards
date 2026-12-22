@@ -140,7 +140,7 @@ async function viewCollection(login) {
 async function viewLeaderboard() {
   const r = await sb.from("leaderboard").select("*").order("score", { ascending: false }).limit(100);
   const rows = r.data || [];
-  $("#view").innerHTML = `<h2>Cardleader</h2><p class="muted">Punkte: Common 1 · Rare 3 · Epic 10 · Legendary 25 · Unique 50 (jede Karte zählt einmal).</p>
+  $("#view").innerHTML = `<h2>Cardleader</h2><p class="muted">Punkte: Common 1 · Rare 3 · Epic 10 · Legendary 25 · Unique 50 (jede Karte zählt einmal). Klick auf einen Namen, um die Sammlung anzuschauen.</p>
   ${rows.length ? `<table class="lb"><tr><th>#</th><th>Zuschauer</th><th>Karten</th><th>Punkte</th></tr>${rows.map((x, i) => `<tr><td>${i + 1}</td><td><a href="#/u/${esc(x.login)}">${x.avatar_url ? `<img src="${esc(x.avatar_url)}" alt="">` : ""}${esc(x.display_name)}</a></td><td>${x.unique_cards}</td><td><b>${x.score}</b></td></tr>`).join("")}</table>` : `<p class="muted">Noch hat niemand Karten. Das ändert sich ab Silvester!</p>`}`;
 }
 
@@ -156,30 +156,44 @@ function viewInfo() {
   <li>Logge dich oben mit Twitch ein, um deine Sammlung zu sehen.</li></ul></div>`;
 }
 
+// Giin 22.12.: Startseite ist für alle Daedals Logbuch. Daedal sieht nur Logbuch und Rangliste (und darüber andere Sammlungen),
+// alle anderen nach dem Login zusätzlich ihre eigene Sammlung.
+const isDaedal = () => me?.login === "daedalcraft";
+function renderNav() {
+  document.querySelector('[data-nav="sammlung"]').hidden = !me || isDaedal();
+  document.querySelector('[data-nav="info"]').hidden = isDaedal();
+}
+
 async function route() {
-  const h = location.hash.replace(/^#\/?/, "");
-  document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", (a.dataset.nav === "home" && (!h || h.startsWith("u/"))) || a.dataset.nav === h));
+  let h = location.hash.replace(/^#\/?/, "") || "logbuch";
+  if (isDaedal() && ["sammlung", "info", "u/daedalcraft"].includes(h.toLowerCase())) h = "logbuch";
+  const on = h.startsWith("u/") ? (me && h.slice(2).toLowerCase() === me.login ? "sammlung" : "rangliste") : h;
+  document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.dataset.nav === on));
   if (h === "logbuch") return viewLogbook({ sb, me, view: $("#view"), zoom, toast });
   leaveLogbook();
   if (h === "rangliste") return viewLeaderboard();
   if (h === "info") return viewInfo();
   if (h.startsWith("u/")) return viewCollection(decodeURIComponent(h.slice(2)));
-  return viewCollection();
+  if (h === "sammlung") return viewCollection();
+  location.hash = "#/";
 }
 
 // Gesperrt bis 31.12.2026, 19:00 Schweizer Zeit (Giin 21.12.). Vorschau: ?vorschau=atlantis
-const OPEN_AT = Date.parse("2026-12-31T18:00:00Z");
-function locked() {
+// Früher offen nur mit dem Mod-Befehl "!freischalten atlantis" (wirkt ab 31.12., 10:05), den Stand kennt der Server.
+const OPEN_AT = Date.parse("2026-12-31T18:00:00Z"), EARLY_AT = Date.parse("2026-12-31T09:05:00Z");
+async function locked() {
   const q = new URLSearchParams(location.search);
   if (q.get("vorschau") === "atlantis") localStorage.setItem("dc_preview", "1");
   if (q.get("vorschau") === "aus") localStorage.removeItem("dc_preview");
   // Giin 13.12.: komplett gesperrt, auch keine Vorschau mehr
   localStorage.removeItem("dc_preview");
-  return Date.now() < OPEN_AT;
+  if (Date.now() >= OPEN_AT) return false;
+  if (Date.now() < EARLY_AT) return true;
+  return (await sb.rpc("site_open")).data !== true;
 }
 
 async function init() {
-  if (locked()) {
+  if (await locked()) {
     document.querySelector("nav").style.visibility = "hidden";
     $("#view").innerHTML = `<div class="center" style="padding:30px 10px"><p style="font-size:clamp(1rem,2.5vw,1.4rem);letter-spacing:.2em;text-transform:uppercase;color:#b9b9cc">Daedal Cards · bald hier</p>
       <p class="muted">Die Sammlung öffnet am 31. Dezember um 19 Uhr im Silvesterstream auf <a href="https://twitch.tv/daedalcraft">twitch.tv/daedalcraft</a>.</p><p id="cd" style="font-size:28px;font-weight:800"></p></div>`;
@@ -189,6 +203,7 @@ async function init() {
       if (!s) location.reload();
     };
     tick(); setInterval(tick, 1000);
+    setInterval(async () => { if (Date.now() >= EARLY_AT && !(await locked())) location.reload(); }, 20_000);
     return;
   }
   const { data: s } = await sb.auth.getSession();
@@ -201,7 +216,7 @@ async function init() {
       if (!me) await new Promise((r) => setTimeout(r, 600));
     }
   }
-  renderMe();
+  renderMe(); renderNav();
   if (location.hash.startsWith("#access_token")) history.replaceState(null, "", location.pathname);
   await route();
 }

@@ -62,8 +62,20 @@ canvas#fx{position:fixed;inset:0;pointer-events:none}
 <body><canvas id="fx"></canvas><div id="flash"></div><div id="stage"></div><div id="ach"></div>
 <script src="js/vendor/supabase-2.120.0.js"></script>
 <script>
-// Gesperrt bis zur Freischaltung 31.12.2026, 19:00 Zürich (Giin 21.12.): vorher zeigt das Overlay NICHTS an
-if (Date.now() < Date.UTC(2026, 11, 31, 18, 0)) { setTimeout(() => location.reload(), Date.UTC(2026, 11, 31, 18, 0, 5) - Date.now()); document.documentElement.innerHTML = ""; window.stop(); throw new Error("gesperrt"); }
+// Gesperrt bis zur Freischaltung 31.12.2026, 19:00 Zürich (Giin 21.12.): vorher zeigt das Overlay NICHTS an.
+// Früher nur mit dem Mod-Befehl "!freischalten atlantis" (ab 31.12., 10:05): alle 15 s beim Server nachfragen, dann neu laden.
+const OPEN_AT = Date.UTC(2026, 11, 31, 18, 0), EARLY_AT = Date.UTC(2026, 11, 31, 9, 5);
+if (Date.now() < OPEN_AT && !(Date.now() >= EARLY_AT && sessionStorage.getItem("offen") === "1")) {
+  setTimeout(() => location.reload(), OPEN_AT + 5000 - Date.now());
+  const ask = async () => {
+    if (Date.now() < EARLY_AT) return;
+    const { SUPABASE_URL, SUPABASE_KEY } = await import("./js/config.js");
+    const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/site_open", { method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: "{}" });
+    if (r.ok && (await r.json()) === true) { sessionStorage.setItem("offen", "1"); location.reload(); }
+  };
+  setInterval(() => ask().catch(() => {}), 15000); setTimeout(() => ask().catch(() => {}), 500);
+  document.documentElement.innerHTML = ""; window.stop(); throw new Error("gesperrt");
+}
 </script>
 <script type="module">
 import { SUPABASE_URL, SUPABASE_KEY } from "./js/config.js";

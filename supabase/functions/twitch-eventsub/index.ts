@@ -48,16 +48,25 @@ async function announce(name: string, res: { card_id: string; bumped: boolean; i
   console.log("[gezogen]", name, res.card_id, res.bumped ? "bumped" : "", res.is_new ? "neu" : "");
 }
 
-// Bis 31.12.2026, 19:00 Schweizer Zeit wird NICHTS gezogen (Giin 13.12., vorgezogen 21.12.)
-const OPEN = Date.UTC(2026, 11, 31, 18, 0);
-const locked = () => Date.now() < OPEN && !quiet; // Generalprobe darf testen
+// Bis 31.12.2026, 19:00 Schweizer Zeit wird NICHTS gezogen (Giin 13.12., vorgezogen 21.12.),
+// ausser ein Mod schaltet am 31.12. ab 10:05 mit "!freischalten atlantis" früher frei (Giin 22.12.)
+const OPEN = Date.UTC(2026, 11, 31, 18, 0), EARLY = Date.UTC(2026, 11, 31, 9, 5);
+let opened = false;
+async function isOpen() {
+  if (opened || Date.now() >= OPEN) return true;
+  if (Date.now() < EARLY) return false;
+  const { data, error } = await db.rpc("site_open");
+  if (error) console.error("site_open", error.message); // im Zweifel zu
+  return (opened = data === true);
+}
 
 async function handle(type: string, e: any) {
   quiet = [e.user_id, e.chatter_user_id, e.from_broadcaster_user_id].some((x) => String(x ?? "").startsWith("probe-"));
+  const locked = !quiet && !(await isOpen()); // Generalprobe darf testen
   // Logbuch: zählt auch anonyme Bits und Sub-Geschenke
   if (type === "channel.cheer") await logEvent("bits", e.bits, e.is_anonymous ? null : e.user_id, e.is_anonymous ? null : e.user_name);
   if (type === "channel.subscription.gift") await logEvent("gift", e.total, e.is_anonymous ? null : e.user_id, e.is_anonymous ? null : e.user_name);
-  if (locked() && ["channel.cheer", "channel.subscription.gift"].includes(type)) {
+  if (locked && ["channel.cheer", "channel.subscription.gift"].includes(type)) {
     // Statistik ja, Karten nein
     if (type === "channel.cheer" && !e.is_anonymous && e.user_id) await db.rpc("add_year", { p_twitch_id: e.user_id, p_login: e.user_login, p_display: e.user_name, p_field: "bits", p_n: e.bits });
     if (type === "channel.subscription.gift" && !e.is_anonymous && e.user_id) await db.rpc("add_year", { p_twitch_id: e.user_id, p_login: e.user_login, p_display: e.user_name, p_field: "subs_gifted", p_n: e.total });
@@ -72,7 +81,7 @@ async function handle(type: string, e: any) {
         await logEvent("points", e.reward.cost ?? 0, quiet ? e.user_id : e.reward.id, e.reward.title ?? null);
         return;
       }
-      if (locked()) { // vor Silvester: still zurückerstatten
+      if (locked) { // vor Silvester: still zurückerstatten
         const b = await broadcaster();
         await helix(`channel_points/custom_rewards/redemptions?broadcaster_id=${b.id}&reward_id=${e.reward.id}&id=${e.id}`, { method: "PATCH", body: JSON.stringify({ status: "CANCELED" }) }, b.token).catch((x) => console.error(x));
         return;
@@ -155,8 +164,14 @@ async function handle(type: string, e: any) {
       // Befehle (!...) sind keine Chatnachrichten und zählen nicht
       if (!text.startsWith("!")) await db.rpc("count_chat", { p_twitch_id: e.chatter_user_id, p_login: e.chatter_user_login, p_display: e.chatter_user_name });
       // Testbefehl nur für Streamer/Mods: !testkarte common|rare|epic|legendary
-      const isMod = (e.badges ?? []).some((x: any) => x.set_id === "broadcaster" || x.set_id === "moderator");
-      if (isMod && text.startsWith("!testkarte") && !locked()) {
+      const isMod = (e.badges ?? []).some((x: any) => ["broadcaster", "moderator", "lead_moderator"].includes(x.set_id));
+      // Notfall: alles sofort freischalten (Website, Overlay, Ziehen, Logbuch)
+      if (isMod && !quiet && /^!freischalten\s+atlantis$/.test(text)) {
+        const { data, error } = await db.rpc("unlock_all", { p_who: e.chatter_user_name });
+        console.log("[freischalten]", e.chatter_user_name, data, error?.message ?? "");
+        return;
+      }
+      if (isMod && text.startsWith("!testkarte") && !locked) {
         const word = text.split(/\s+/)[1] ?? "common";
         const tier = ({ common: 1, rare: 2, epic: 3, legendary: 4 } as Record<string, number>)[word] ?? 1;
         const res = await draw(e.chatter_user_id, e.chatter_user_login, e.chatter_user_name, tier, "test");
@@ -164,7 +179,7 @@ async function handle(type: string, e: any) {
         return;
       }
       if (isMod && text.startsWith("!") && !quiet && await logCommand(text, e.chatter_user_name)) return;
-      if ((text === "!cards" || text === "!karten") && !locked()) {
+      if ((text === "!cards" || text === "!karten") && !locked) {
         await say(`@${e.chatter_user_name} Deine Sammlung: ${SITE}/#/u/${e.chatter_user_login}`);
       }
       // Silvester: wer zwischen 23:55 und 00:05 (Schweizer Zeit) schreibt, ist "dabei"

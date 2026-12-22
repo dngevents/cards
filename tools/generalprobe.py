@@ -162,8 +162,15 @@ def main():
 
     # 7) Logbuch: vor der Freischaltung zu, Auswertung läuft fehlerfrei (Probelauf wird komplett zurückgerollt)
     H = {"apikey": os.environ["PUBLIC_KEY"], "Content-Type": "application/json"}
+    jetzt = datetime.datetime.now(datetime.timezone.utc)
+    offen = jetzt >= datetime.datetime(2026, 12, 31, 18, tzinfo=datetime.timezone.utc) or bool(sql("select 1 from internal where key = 'open_at'"))
+    st, body = http(f"https://{REF}.supabase.co/rest/v1/rpc/site_open", b"{}", H, "POST")
+    check("Website und Overlay " + ("offen" if offen else "gesperrt"), st == 200 and json.loads(body) == offen, f"{st} {body[:80]}")
+    st, body = http(f"https://{REF}.supabase.co/rest/v1/rpc/unlock_all", b'{"p_who":"probe"}', H, "POST")
+    check("Freischalten von aussen nicht möglich", st in (401, 403, 404), str(st))
+    if jetzt < datetime.datetime(2026, 12, 31, 9, tzinfo=datetime.timezone.utc): # danach würde es wirklich freischalten
+        check("Freischalt-Befehl wirkt vor 31.12., 10:05 nicht", sql("select unlock_all('probe') as u")[0]["u"] is False)
     st, body = http(f"https://{REF}.supabase.co/rest/v1/rpc/logbook", b"{}", H, "POST")
-    offen = datetime.datetime.now(datetime.timezone.utc) >= datetime.datetime(2026, 12, 31, 18, tzinfo=datetime.timezone.utc)
     check("Logbuch öffentlich " + ("offen" if offen else "gesperrt"), st == 200 and json.loads(body)["open"] == offen, f"{st} {body[:80]}")
     st, body = http(f"https://{REF}.supabase.co/rest/v1/log_defs?select=n", headers=H)
     check("Logbuch-Tabellen öffentlich nicht lesbar", st in (401, 403, 404), str(st))
