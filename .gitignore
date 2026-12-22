@@ -1,3 +1,6 @@
 supabase/.temp/
 supabase/functions/.env
 .branches
+
+# geheime Logbuch-Karten nie im Klartext committen
+supabase/migrations/*_geheim.sql

@@ -23,6 +23,8 @@ export const SCOPES = [
   "channel:read:redemptions", "channel:manage:redemptions", "bits:read",
   "channel:read:subscriptions", "moderator:read:chatters", "moderator:read:followers",
   "user:read:chat", "user:write:chat", "user:bot", "channel:bot",
+  // Logbuch: Hype Train, VIPs und Mods im Chat
+  "channel:read:hype_train", "channel:read:vips", "moderation:read",
 ];
 
 export async function getInternal<T = any>(key: string): Promise<T | null> {
@@ -90,5 +92,25 @@ export async function currentStreamId(): Promise<string | null> {
   const { data } = await db.from("streams").select("id").is("ended_at", null).order("started_at", { ascending: false }).limit(1).maybeSingle();
   return data?.id ?? null;
 }
+
+// ---------- Daedal's Logbook ----------
+// Das Logbuch darf nie eine Ziehung oder Statistik stören: Fehler nur protokollieren
+async function quietRpc(fn: string, args: Record<string, unknown> = {}) {
+  try {
+    const { data, error } = await db.rpc(fn, args);
+    if (error) throw new Error(error.message);
+    return data;
+  } catch (e) {
+    console.error("logbuch", fn, e);
+    return null;
+  }
+}
+export const logEvent = (kind: string, amount = 1, whoId: string | null = null, who: string | null = null) =>
+  quietRpc("log_event", { p_kind: kind, p_amount: amount, p_who_id: whoId, p_who: who });
+export const logShared = () => quietRpc("log_shared");
+export const logCommand = (text: string, who: string) => quietRpc("log_command", { p_text: text, p_who: who });
+export const logTick = (stream: string, viewers: number, people: unknown[], modsKnown: boolean) =>
+  quietRpc("log_tick", { p_stream_id: stream, p_viewers: viewers, p_people: people, p_mods_known: modsKnown });
+export const logEval = () => quietRpc("log_eval");
 
 export const TIER_NAME: Record<number, string> = { 1: "Common", 2: "Rare", 3: "Epic", 4: "Legendary", 5: "Unique" };

@@ -1,6 +1,6 @@
 // Einmalig vom Kanal-Konto (daedalcraft) aufrufen: verbindet den Kanal,
 // legt die Kanalpunkte-Belohnungen und die EventSub-Abos an.
-import { appToken, broadcaster, chat, CLIENT_ID, CLIENT_SECRET, currentStreamId, db, EVENTSUB_SECRET, FN_BASE, helix, SCOPES, setInternal, SITE, TIER_NAME } from "../_shared/twitch.ts";
+import { appToken, broadcaster, chat, CLIENT_ID, CLIENT_SECRET, currentStreamId, db, EVENTSUB_SECRET, FN_BASE, getInternal, helix, SCOPES, setInternal, SITE, TIER_NAME } from "../_shared/twitch.ts";
 
 const SELF = `${FN_BASE}/twitch-connect`;
 
@@ -60,17 +60,19 @@ async function testDraw(u: { id: string; login: string; display_name: string }, 
 }
 
 const REWARDS = [
-  { key: "reward_common", tier: 1, title: "Atlantis-Karte: Common", cost: 100, max: 10, color: "#9AA1AB" },
-  { key: "reward_rare", tier: 2, title: "Atlantis-Karte: Rare", cost: 250, max: 5, color: "#4A86E0" },
+  { key: "reward_common", tier: 1, title: "Card: Common", cost: 100, max: 10, color: "#9AA1AB" },
+  { key: "reward_rare", tier: 2, title: "Card: Rare", cost: 250, max: 5, color: "#4A86E0" },
 ];
 
 async function ensureRewards(b: { id: string; token: string }) {
   const out: string[] = [];
   const mine = await helix(`channel_points/custom_rewards?broadcaster_id=${b.id}&only_manageable_rewards=true`, {}, b.token);
   for (const r of REWARDS) {
-    const existing = mine.data.find((x: any) => x.title === r.title);
+    // zuerst über die gespeicherte ID suchen: umbenannte Belohnungen dürfen beim Neu-Verbinden nicht doppelt entstehen
+    const saved = await getInternal<{ id: string }>(r.key);
+    const existing = mine.data.find((x: any) => x.id === saved?.id) ?? mine.data.find((x: any) => x.title === r.title);
     const body = {
-      title: r.title, cost: r.cost, background_color: r.color,
+      title: existing?.title ?? r.title, cost: r.cost, background_color: r.color,
       // neu angelegt = pausiert; eingeschaltet wird zum Test bzw. am Silvesterstream
       ...(existing ? {} : { is_enabled: false }),
       prompt: "Zieht eine zufällige Atlantis-Karte (5 % Chance auf die nächste Stufe). Sammlung: cards.daedalcraft.com",
@@ -81,7 +83,7 @@ async function ensureRewards(b: { id: string; token: string }) {
       ? await helix(`channel_points/custom_rewards?broadcaster_id=${b.id}&id=${existing.id}`, { method: "PATCH", body: JSON.stringify(body) }, b.token)
       : await helix(`channel_points/custom_rewards?broadcaster_id=${b.id}`, { method: "POST", body: JSON.stringify(body) }, b.token);
     await setInternal(r.key, { id: res.data[0].id, tier: r.tier });
-    out.push(`${r.title} (${r.cost} Punkte, max. ${r.max} pro Stream)`);
+    out.push(`${body.title} (${r.cost} Punkte, max. ${r.max} pro Stream)`);
   }
   return out;
 }
@@ -97,6 +99,11 @@ async function ensureEventSub(b: { id: string }) {
     ["channel.subscription.message", "1", { broadcaster_user_id: b.id }],
     ["channel.follow", "2", { broadcaster_user_id: b.id, moderator_user_id: b.id }],
     ["channel.raid", "1", { to_broadcaster_user_id: b.id }],
+    // Logbuch
+    ["channel.raid", "1", { from_broadcaster_user_id: b.id }],
+    ["channel.hype_train.progress", "2", { broadcaster_user_id: b.id }],
+    ["channel.hype_train.end", "2", { broadcaster_user_id: b.id }],
+    ["channel.shared_chat.begin", "1", { broadcaster_user_id: b.id }],
     ["stream.online", "1", { broadcaster_user_id: b.id }],
     ["stream.offline", "1", { broadcaster_user_id: b.id }],
     ["channel.chat.message", "1", { broadcaster_user_id: b.id, user_id: b.id }],

@@ -2,7 +2,7 @@
 //  tick      alle 5 Min: Zuschauzeit + Streams für alle im Chat, Raid-Mitglieder
 //  followers täglich: "Follower since" für alle Follower nachziehen
 //  newyear   31.12. 24:00: geheime Karte "Gemeinsam ins Jahr"
-import { appToken, broadcaster, chat, db, getInternal, helix } from "../_shared/twitch.ts";
+import { appToken, broadcaster, chat, db, getInternal, helix, logEval, logTick } from "../_shared/twitch.ts";
 
 async function chatters(b: { id: string; token: string }) {
   const all: { id: string; login: string; name: string }[] = [];
@@ -15,15 +15,37 @@ async function chatters(b: { id: string; token: string }) {
   return all;
 }
 
+// Alle IDs einer Liste (Mods, VIPs). null = Recht fehlt noch (Kanal neu verbinden)
+async function idSet(path: string, token: string): Promise<Set<string> | null> {
+  try {
+    const ids = new Set<string>();
+    let cursor = "";
+    do {
+      const r = await helix(`${path}&first=100${cursor ? "&after=" + cursor : ""}`, {}, token);
+      for (const x of r.data) ids.add(x.user_id);
+      cursor = r.pagination?.cursor ?? "";
+    } while (cursor);
+    return ids;
+  } catch (e) {
+    console.error("logbuch", path.split("?")[0], (e as Error).message);
+    return null;
+  }
+}
+
 async function liveStream(b: { id: string; token: string }) {
   const r = await helix(`streams?user_id=${b.id}`, {}, b.token);
   const s = r.data[0];
   if (!s) {
-    await db.from("streams").update({ ended_at: new Date().toISOString() }).is("ended_at", null);
+    // Twitch zeigt einen frisch gestarteten Stream erst nach ein paar Minuten an: nicht vorschnell beenden
+    await db.from("streams").update({ ended_at: new Date().toISOString() }).is("ended_at", null)
+      .lt("started_at", new Date(Date.now() - 10 * 60_000).toISOString());
     return null;
   }
-  await db.from("streams").upsert({ id: s.id, started_at: s.started_at });
-  return s.id as string;
+  // Umgekehrt bleibt ein gerade beendeter Stream kurz sichtbar: dann nicht wieder öffnen
+  const { data: old } = await db.from("streams").select("ended_at").eq("id", s.id).maybeSingle();
+  if (old?.ended_at && Date.now() - Date.parse(old.ended_at) < 6 * 60_000) return null;
+  await db.from("streams").upsert({ id: s.id, started_at: s.started_at, ended_at: null });
+  return { id: s.id as string, viewers: (s.viewer_count ?? 0) as number };
 }
 
 Deno.serve(async (req) => {
@@ -35,9 +57,13 @@ Deno.serve(async (req) => {
 
   if (mode === "tick") {
     const stream = await liveStream(b);
-    if (!stream) return new Response("offline");
+    if (!stream) { await logEval(); return new Response("offline"); }
     const list = await chatters(b);
-    const { data } = await db.rpc("add_watchtime", { p_chatters: list, p_minutes: 5, p_stream_id: stream });
+    const { data } = await db.rpc("add_watchtime", { p_chatters: list, p_minutes: 5, p_stream_id: stream.id });
+    const mods = await idSet(`moderation/moderators?broadcaster_id=${b.id}`, b.token);
+    const vips = await idSet(`channels/vips?broadcaster_id=${b.id}`, b.token);
+    await logTick(stream.id, stream.viewers, list.filter((c) => c.id !== b.id).map((c) => ({ ...c, mod: !!mods?.has(c.id), vip: !!vips?.has(c.id) })), !!mods);
+    await logEval();
     return new Response(`ok ${data}`);
   }
 

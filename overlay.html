@@ -5,7 +5,7 @@
      Optionen: ?size=0.85 (Kartengrösse)  &pos=right|left|center  &hold=4 (Sekunden)  &test=1..4 (Probekarte)
                &sound=0 (ohne Ton)  &vol=0.7 (Lautstärke 0-1)  &demo=1 (alle Stufen nacheinander)  &bg=1 (dunkler Hintergrund zum Anschauen)
      Ton in OBS: Browserquelle -> "Audio über OBS steuern" anhaken, dann erscheint sie im Audiomixer. -->
-<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,600;0,800;1,400&family=Pixelify+Sans:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/cards.css">
 <style>
 html,body{margin:0;background:transparent;overflow:hidden;width:100vw;height:100vh;font-family:Rubik,system-ui,sans-serif}
@@ -52,17 +52,23 @@ canvas#fx{position:fixed;inset:0;pointer-events:none}
 .who.show{opacity:1;transform:none}.who small{display:block;font-size:17px;color:#d6c3ff;font-weight:400}
 .who b{color:var(--c)}
 .out .wrap,.out .who{opacity:0!important;transform:translateY(-40px) scale(.9)!important;transition:opacity .6s,transform .6s!important}
+/* Logbuch: Achievement-Toast im Minecraft-Stil, oben rechts */
+#ach{position:fixed;top:24px;right:24px;display:flex;gap:16px;align-items:center;min-width:420px;max-width:640px;box-sizing:border-box;background:#212121;border:4px solid #555;border-radius:6px;box-shadow:inset 0 0 0 3px #000,0 8px 24px #000a;padding:14px 22px 14px 16px;font-family:"Pixelify Sans",monospace;transform:translateX(calc(100% + 40px));transition:transform .5s cubic-bezier(.2,.9,.3,1)}
+#ach.show{transform:none}
+#ach img{width:84px;height:84px;object-fit:cover;border:3px solid var(--c,#000)}
+#ach b{display:block;color:#ffff55;font-weight:500;font-size:26px;line-height:1.2}#ach span{display:block;color:#fff;font-size:26px;line-height:1.2}#ach small{color:var(--c,#aaa);font-size:20px}
 #tap{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);color:#fff;background:#000a;padding:10px 18px;border-radius:10px;font-size:18px;cursor:pointer}
 </style></head>
-<body><canvas id="fx"></canvas><div id="flash"></div><div id="stage"></div>
+<body><canvas id="fx"></canvas><div id="flash"></div><div id="stage"></div><div id="ach"></div>
 <script src="js/vendor/supabase-2.120.0.js"></script>
 <script>
 // Gesperrt bis zur Freischaltung 31.12.2026, 19:00 Zürich (Giin 21.12.): vorher zeigt das Overlay NICHTS an
-if (Date.now() < Date.UTC(2026, 11, 31, 18, 0)) { document.documentElement.innerHTML = ""; window.stop(); throw new Error("gesperrt"); }
+if (Date.now() < Date.UTC(2026, 11, 31, 18, 0)) { setTimeout(() => location.reload(), Date.UTC(2026, 11, 31, 18, 0, 5) - Date.now()); document.documentElement.innerHTML = ""; window.stop(); throw new Error("gesperrt"); }
 </script>
 <script type="module">
 import { SUPABASE_URL, SUPABASE_KEY } from "./js/config.js";
 import { TIERS, esc, cardHTML, backHTML } from "./js/render.js";
+import { logName, tierOf } from "./js/logbuch.js";
 const q = new URLSearchParams(location.search);
 const K = +(q.get("size") || 0.85), HOLD = +(q.get("hold") || 4) * 1000;
 const stage = document.getElementById("stage");
@@ -175,7 +181,6 @@ function bubbles(x, y, w, color, count) {
 
 // ---------- Ablauf einer Ziehung ----------
 async function show(d) {
-  if (Date.now() < Date.UTC(2026, 11, 31, 23, 0)) return;
   const card = data.cards[d.card_id];
   if (!card) return;
   const v = d.name ? { display_name: d.name } : (await sb.from("viewers").select("display_name").eq("twitch_id", d.twitch_id).maybeSingle()).data;
@@ -239,6 +244,37 @@ setInterval(async () => {
   const r = await sb.from("draws").select("*").gt("created_at", since).order("id");
   for (const d of r.data || []) { push(d); since = d.created_at; }
 }, 10000);
+
+// ---------- Logbuch: neue Achievements von Daedal ----------
+const ach = document.getElementById("ach"), known = new Set(); let achBusy = false; const achQueue = [];
+async function achievement(a, k) {
+  const t = tierOf(a, k);
+  const src = a.secret ? (await sb.rpc("logbook_image", { p_n: a.n })).data : `img/logbuch/${a.n}-${k}.jpg`;
+  ach.style.setProperty("--c", COLORS[t]);
+  ach.innerHTML = `<img src="${esc(src || "img/logo.png")}" alt=""><div><b>Erfolg erzielt!</b><span>${esc(logName(a, k))}</span><small>${TIERS[t]}</small></div>`;
+  await ach.querySelector("img").decode().catch(() => {});
+  ach.classList.add("show");
+  if (audio()) { const now = ac.currentTime; [72, 76, 79, 84].forEach((m, i) => bell(N(m), now + 0.15 + i * 0.09, 0.15, 0.9)); }
+  await sleep(6000); ach.classList.remove("show"); await sleep(700);
+}
+async function pumpAch() {
+  if (achBusy) return; achBusy = true;
+  while (achQueue.length) { const [a, k] = achQueue.shift(); try { await achievement(a, k); } catch (e) { console.error(e); } }
+  achBusy = false;
+}
+async function pollLogbook(init) {
+  const b = (await sb.rpc("logbook")).data;
+  if (!b?.open) return;
+  const fresh = [];
+  for (const a of b.items) for (const [k, at] of Object.entries(a.unlocked)) {
+    const id = a.n + "." + k; if (known.has(id)) continue; known.add(id);
+    if (!init) fresh.push([a, +k, at]);
+  }
+  fresh.sort((x, y) => (y[0].n === 62) - (x[0].n === 62) || x[2].localeCompare(y[2])); // A/62 immer zuerst
+  achQueue.push(...fresh.map((x) => [x[0], x[1]])); pumpAch();
+}
+await pollLogbook(true); // was beim Start schon freigeschaltet ist, wird nicht nochmals gezeigt
+setInterval(() => pollLogbook(false).catch(console.error), 15_000);
 // neue Karten (z. B. finale Bilder) stündlich nachladen
 setInterval(load, 3600_000);
 </script></body></html>
