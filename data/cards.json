@@ -241,6 +241,13 @@
    "name": "Gergbonk",
    "subtitle": null,
    "twitch_login": "gergbonk"
+  },
+  {
+   "id": "kleine-hexe",
+   "nr": 36,
+   "name": "Kleine Hexe",
+   "subtitle": null,
+   "twitch_login": "kleinehexe1975"
   }
  ],
  "cards": [
@@ -1093,6 +1100,30 @@
    "person_id": "gergbonk",
    "tier": 4,
    "image": "img/cards/gergbonk-4.jpg"
+  },
+  {
+   "id": "kleine-hexe-1",
+   "person_id": "kleine-hexe",
+   "tier": 1,
+   "image": "img/cards/kleine-hexe-1.jpg"
+  },
+  {
+   "id": "kleine-hexe-2",
+   "person_id": "kleine-hexe",
+   "tier": 2,
+   "image": "img/cards/kleine-hexe-2.jpg"
+  },
+  {
+   "id": "kleine-hexe-3",
+   "person_id": "kleine-hexe",
+   "tier": 3,
+   "image": "img/cards/kleine-hexe-3.jpg"
+  },
+  {
+   "id": "kleine-hexe-4",
+   "person_id": "kleine-hexe",
+   "tier": 4,
+   "image": "img/cards/kleine-hexe-4.jpg"
   }
  ]
 }
