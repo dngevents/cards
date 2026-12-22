@@ -234,6 +234,13 @@
    "name": "Rebel Majesty",
    "subtitle": null,
    "twitch_login": "rebelmajesty"
+  },
+  {
+   "id": "gergbonk",
+   "nr": 35,
+   "name": "Gergbonk",
+   "subtitle": null,
+   "twitch_login": "gergbonk"
   }
  ],
  "cards": [
@@ -1062,6 +1069,30 @@
    "image": "img/banner.jpg",
    "secret": true,
    "drawable": false
+  },
+  {
+   "id": "gergbonk-1",
+   "person_id": "gergbonk",
+   "tier": 1,
+   "image": "img/cards/gergbonk-1.jpg"
+  },
+  {
+   "id": "gergbonk-2",
+   "person_id": "gergbonk",
+   "tier": 2,
+   "image": "img/cards/gergbonk-2.jpg"
+  },
+  {
+   "id": "gergbonk-3",
+   "person_id": "gergbonk",
+   "tier": 3,
+   "image": "img/cards/gergbonk-3.jpg"
+  },
+  {
+   "id": "gergbonk-4",
+   "person_id": "gergbonk",
+   "tier": 4,
+   "image": "img/cards/gergbonk-4.jpg"
   }
  ]
 }
