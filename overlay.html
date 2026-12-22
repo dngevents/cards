@@ -57,8 +57,8 @@ canvas#fx{position:fixed;inset:0;pointer-events:none}
 <body><canvas id="fx"></canvas><div id="flash"></div><div id="stage"></div>
 <script src="js/vendor/supabase-2.120.0.js"></script>
 <script>
-// Gesperrt bis Silvester 2026 (Giin 13.12.): vorher zeigt das Overlay NICHTS an
-if (Date.now() < Date.UTC(2026, 11, 31, 23, 0)) { document.documentElement.innerHTML = ""; window.stop(); throw new Error("gesperrt"); }
+// Gesperrt bis zur Freischaltung 31.12.2026, 19:00 Zürich (Giin 21.12.): vorher zeigt das Overlay NICHTS an
+if (Date.now() < Date.UTC(2026, 11, 31, 18, 0)) { document.documentElement.innerHTML = ""; window.stop(); throw new Error("gesperrt"); }
 </script>
 <script type="module">
 import { SUPABASE_URL, SUPABASE_KEY } from "./js/config.js";

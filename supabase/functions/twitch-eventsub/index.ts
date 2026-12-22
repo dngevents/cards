@@ -44,12 +44,12 @@ async function say(message: string) {
 }
 
 async function announce(name: string, res: { card_id: string; bumped: boolean; is_new: boolean }) {
-  const label = await cardLabel(res.card_id);
-  await say(`🔱 ${name} zieht ${label}${res.bumped ? " ✨ Glückstreffer, eine Stufe höher!" : ""}${res.is_new ? " NEU!" : ""}`);
+  // Giin 16.12./21.12.: beim Kartenziehen KEINE Chat-Meldung mehr, nur das Overlay zeigt die Karte (ansehen auf der Homepage)
+  console.log("[gezogen]", name, res.card_id, res.bumped ? "bumped" : "", res.is_new ? "neu" : "");
 }
 
-// Bis Silvester 2026 (Mitternacht Schweizer Zeit) wird NICHTS gezogen und nichts angesagt (Giin 13.12.)
-const OPEN = Date.UTC(2026, 11, 31, 23, 0);
+// Bis 31.12.2026, 19:00 Schweizer Zeit wird NICHTS gezogen (Giin 13.12., vorgezogen 21.12.)
+const OPEN = Date.UTC(2026, 11, 31, 18, 0);
 const locked = () => Date.now() < OPEN && !quiet; // Generalprobe darf testen
 
 async function handle(type: string, e: any) {
@@ -76,8 +76,7 @@ async function handle(type: string, e: any) {
       if (!quiet) await helix(`channel_points/custom_rewards/redemptions?broadcaster_id=${b.id}&reward_id=${e.reward.id}&id=${e.id}`, {
         method: "PATCH", body: JSON.stringify({ status: res ? "FULFILLED" : "CANCELED" }),
       }, b.token).catch((x) => console.error(x));
-      if (res) await announce(e.user_name, res);
-      else await say(`@${e.user_name} Limit für diesen Stream erreicht, deine Punkte sind zurück.`);
+      if (res) await announce(e.user_name, res); // Limit erreicht: Punkte gehen still zurück (CANCELED), keine Chat-Meldung
       return;
     }
     case "channel.cheer": {
