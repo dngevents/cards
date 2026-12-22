@@ -31,6 +31,9 @@ jobs:
       - name: Projekt verknüpfen
         run: supabase link --project-ref "$PROJECT_REF" --yes
 
+      - name: Geheime Logbuch-Karten entschlüsseln
+        run: tools/logbuch_entpacken.sh
+
       - name: Datenbank-Migrationen
         run: supabase db push --remote --include-all --password "$SUPABASE_DB_PASSWORD" --yes
 

@@ -1,6 +1,6 @@
 // Gemeinsame Darstellung der Karten (Website + OBS-Overlay)
 export const TIERS = { 1: "Common", 2: "Rare", 3: "Epic", 4: "Legendary", 5: "Unique" };
-const STAR = { 1: "sf_normal", 2: "sf_rare", 3: "sf_epic", 4: "sf_legend", 5: "sf_legend" };
+export const STAR = { 1: "sf_normal", 2: "sf_rare", 3: "sf_epic", 4: "sf_legend", 5: "sf_legend" };
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("de-CH"));
 

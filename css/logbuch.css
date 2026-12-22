@@ -1,0 +1,54 @@
+/* Daedal's Logbook: Buch-Look (Einband + Pergament aus dem abgenommenen Entwurf) */
+body.logbook{background:radial-gradient(ellipse at 50% 30%,#123a52 0%,#0a1a2a 55%,#050b14 100%) fixed;overflow-x:hidden}
+body.logbook .hero{display:none}
+.lbstage{width:calc(var(--w)*2);height:calc(var(--w)*1.36);margin:8px 0 14px calc(50% - var(--w));perspective:2600px;position:relative}
+.lbstage.single{width:var(--w);margin-left:calc(50% - var(--w)/2)}
+.book{position:absolute;left:50%;top:0;width:var(--w);height:100%;transform-style:preserve-3d;transition:transform .8s}
+.book.closed{transform:translateX(-50%)}.book.end{transform:translateX(50%)}
+.leaf{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.45,.05,.3,1)}
+.leaf.flipped{transform:rotateY(-180deg)}
+.leaf.far .c4{display:none}
+.lbstage .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.face.rear{transform:rotateY(180deg)}
+.face.pg{color:#3b2a17;padding:calc(var(--w)*.055) calc(var(--w)*.075);box-shadow:inset 0 0 40px rgba(120,80,30,.25);font-size:calc(var(--w)*.027)}
+.face.pg.front{border-radius:0 10px 10px 0;background:linear-gradient(90deg,rgba(110,70,25,.4) 0%,transparent 9%),url(../img/logbuch/paper.jpg) center/100% 100%}
+.face.pg.rear{border-radius:10px 0 0 10px;background:linear-gradient(270deg,rgba(110,70,25,.4) 0%,transparent 9%),url(../img/logbuch/paper.jpg) center/100% 100%}
+.face.pg.only{border-radius:10px;background:url(../img/logbuch/paper.jpg) center/100% 100%}
+.face.cover{border-radius:4px 12px 12px 4px;background:url(../img/logbuch/cover.jpg) center/100% 100%;box-shadow:0 24px 50px rgba(0,0,0,.7);cursor:pointer;display:flex;align-items:flex-end;justify-content:center}
+.face.cover span{font:700 18px Caveat,cursive;color:#f6e2a8;text-shadow:0 1px 5px #000,0 0 10px #000;margin-bottom:1.5%;animation:lbpulse 2s ease-in-out infinite}
+@keyframes lbpulse{50%{opacity:.45}}
+.face.backcover{border-radius:12px 4px 4px 12px;background:url(../img/logbuch/back.jpg) center/100% 100%}
+.face.cover:focus-visible,.lcard:focus-visible,.toc button:focus-visible,.lbbtn:focus-visible{outline:3px solid #3cffd0;outline-offset:3px}
+.pg .chap{font:600 max(10px,calc(var(--w)*.021)) Cinzel,serif;letter-spacing:.14em;color:#6d4f25;margin:0;text-transform:uppercase}
+.pg h3{font:800 calc(var(--w)*.044)/1.15 Cinzel,serif;color:#4a2f12;margin:0}
+.pg .cond{margin:2px 0 0;min-height:2.6em;line-height:1.3;font-size:max(11.5px,calc(var(--w)*.026))}
+.pg .hand{font:700 calc(var(--w)*.042)/1.25 Caveat,cursive;color:#3b2a17}
+.pg .pno{position:absolute;bottom:2.2%;left:0;right:0;text-align:center;font:600 max(10px,calc(var(--w)*.02)) Cinzel,serif;color:#6d4f25}
+.pg .owner{font:700 calc(var(--w)*.085)/1.1 Caveat,cursive}
+.pg .gap{margin-top:7%}
+.toc{list-style:none;margin:2% 0 0;padding:0}
+.toc button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:baseline;gap:8px;width:100%;padding:2.4% 0;font:800 calc(var(--w)*.036) Cinzel,serif;color:#4a2f12}
+.toc button:hover{color:#8a2b6a}.toc i{flex:1;border-bottom:2px dotted #8a6a3a}
+.have{margin-top:7%;text-align:center}.have b{font:800 calc(var(--w)*.075)/1 Cinzel,serif;color:#4a2f12;display:block}.have span{font-size:max(12px,calc(var(--w)*.026))}
+.have .bar{height:10px;border-radius:9px;background:#c9ab74;overflow:hidden;margin:8px 0 0}.have .bar i{display:block;height:100%;background:linear-gradient(90deg,#16b86a,#c22fd8)}
+.fin{height:100%;display:grid;place-items:center}
+.c4{display:grid;grid-template-columns:auto auto;justify-content:space-evenly;gap:calc(var(--w)*.022) 0;margin-top:calc(var(--w)*.012)}
+.lcard{all:unset;cursor:pointer;border-radius:10px;transition:transform .2s}.lcard:hover{transform:translateY(-3px)}
+/* Achievement-Karte: wie die Personenkarten, dazu Nummer und LOCKED */
+.logc .set{padding-left:0}
+.logc .pic{position:relative}.logc .pic img{object-position:50% 40%}
+.logc.locked .name{opacity:.75}
+.logc .lk{position:absolute;inset:0;display:grid;place-items:center;}
+.logc .lk span{font:800 22px Rubik,sans-serif;letter-spacing:6px;color:#fff;background:rgba(0,0,0,.55);padding:6px 12px 6px 18px;border-radius:8px;border:1.5px solid var(--l)}
+.lbstage .card{box-shadow:0 14px 30px rgba(60,35,10,.5)}
+.lbstage .card,.lbstage .card::after,.lbstage .card .in::before{animation:none!important}
+.lbstage .lcard:hover .card,.lbstage .lcard:hover .card::after{animation:sweep 5s linear infinite!important}
+.lbstage .lcard:hover .card::after{animation:glint 3.2s ease-in-out infinite!important}
+.lbstage .card.t1,.lbstage .card.t2{animation:none!important}
+.lbnav{display:flex;justify-content:center;align-items:center;gap:12px;color:#f6e2a8;font:600 15px Cinzel,serif}
+.lbnav span{min-width:120px;text-align:center}
+.lbbtn{min-width:44px;height:44px;border-radius:10px;border:2px solid #b8913f;background:linear-gradient(180deg,#5a3118,#2f180b);color:#f6e2a8;font-size:22px;line-height:1;cursor:pointer}
+.lbbtn:disabled{opacity:.35;cursor:default}
+body.logbook main{padding-top:10px;padding-bottom:0}body.logbook footer{padding:14px 10px}
+@media(max-width:760px){body.logbook .top{position:static;gap:8px 12px}nav a{white-space:nowrap;padding:7px 9px}}
+@media(prefers-reduced-motion:reduce){.leaf,.book,.lcard{transition:none}.face.cover span{animation:none}}

@@ -1,5 +1,6 @@
 const { createClient } = window.supabase;
 import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
+import { viewLogbook, leaveLogbook } from "./logbuch.js";
 import { TIERS, esc, cardHTML as renderCard, backHTML } from "./render.js";
 const cardHTML = (c) => renderCard(c, data);
 
@@ -31,10 +32,11 @@ async function loadCollection(twitchId) {
   return Object.fromEntries((r.data || []).map((x) => [x.card_id, x.count]));
 }
 
-function showCard(card) {
+function showCard(card) { zoom(cardHTML(card)); }
+function zoom(html) {
   const k = Math.min(1, (innerHeight - 40) / 630, (innerWidth - 30) / 420);
   const m = $("#modal");
-  m.innerHTML = `<div class="cw" style="--k:${k}">${cardHTML(card)}</div>`;
+  m.innerHTML = `<div class="cw" style="--k:${k}">${html}</div>`;
   m.hidden = false;
   m.onclick = () => (m.hidden = true);
 }
@@ -157,6 +159,8 @@ function viewInfo() {
 async function route() {
   const h = location.hash.replace(/^#\/?/, "");
   document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", (a.dataset.nav === "home" && (!h || h.startsWith("u/"))) || a.dataset.nav === h));
+  if (h === "logbuch") return viewLogbook({ sb, me, view: $("#view"), zoom, toast });
+  leaveLogbook();
   if (h === "rangliste") return viewLeaderboard();
   if (h === "info") return viewInfo();
   if (h.startsWith("u/")) return viewCollection(decodeURIComponent(h.slice(2)));

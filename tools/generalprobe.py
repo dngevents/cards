@@ -160,6 +160,24 @@ def main():
     st, body = http(f"https://{REF}.supabase.co/rest/v1/cards?select=id&secret=eq.true", headers={"apikey": os.environ["PUBLIC_KEY"]})
     check("Geheime Karten öffentlich unsichtbar", st == 200 and json.loads(body) == [], f"{st} {body[:100]}")
 
+    # 7) Logbuch: vor der Freischaltung zu, Auswertung läuft fehlerfrei (Probelauf wird komplett zurückgerollt)
+    H = {"apikey": os.environ["PUBLIC_KEY"], "Content-Type": "application/json"}
+    st, body = http(f"https://{REF}.supabase.co/rest/v1/rpc/logbook", b"{}", H, "POST")
+    offen = datetime.datetime.now(datetime.timezone.utc) >= datetime.datetime(2026, 12, 31, 18, tzinfo=datetime.timezone.utc)
+    check("Logbuch öffentlich " + ("offen" if offen else "gesperrt"), st == 200 and json.loads(body)["open"] == offen, f"{st} {body[:80]}")
+    st, body = http(f"https://{REF}.supabase.co/rest/v1/log_defs?select=n", headers=H)
+    check("Logbuch-Tabellen öffentlich nicht lesbar", st in (401, 403, 404), str(st))
+    d = sql("select count(*)::int n, count(*) filter (where secret)::int g, (select count(*)::int from log_images) b from log_defs")[0]
+    check("Logbuch vollständig: 55 Achievements, 16 geheime mit Bild", (d["n"], d["g"], d["b"]) == (55, 16, 16), str(d))
+    st, body = http(f"https://api.supabase.com/v1/projects/{REF}/database/query", json.dumps({"query": """begin;
+        insert into streams (id, started_at, ended_at) values ('lb-test', '2027-01-05 18:00+01', '2027-01-06 01:00+01');
+        select log_eval('2027-01-06 01:05+01');
+        do $$ begin if not exists (select 1 from log_unlocks where n = 5 and k = 1) then raise exception 'Marathon fehlt'; end if; end $$;
+        rollback;"""}).encode(), {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}, "POST")
+    check("Logbuch-Auswertung (Probe-Stream, zurückgerollt)", st < 300, body[:200])
+    left = sql("select (select count(*)::int from streams where id='lb-test') s, (select count(*)::int from log_unlocks) u")[0]
+    check("Probelauf hat keine Spuren hinterlassen", left["s"] == 0 and (offen or left["u"] == 0), str(left))
+
 if __name__ == "__main__":
     try:
         main()
