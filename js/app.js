@@ -42,8 +42,15 @@ function zoom(html) {
 }
 function toast(t) {
   const d = document.createElement("div");
-  d.className = "toast"; d.textContent = t; document.body.append(d);
+  d.className = "toast"; d.innerHTML = t; document.body.append(d);
   setTimeout(() => d.remove(), 3500);
+}
+
+// Fehlermeldungen kommen deutsch vom Server, Englisch steht kursiv darunter
+function errorEn(t) {
+  const m = /^Zu wenig Doppelte \((\d+) von (\d+)\)/.exec(t);
+  const en = m ? `Not enough duplicates (${m[1]} of ${m[2]})` : { "Nicht eingeloggt": "Not logged in", "Diese Stufe kann nicht aufgewertet werden": "This tier can't be upgraded" }[t];
+  return en ? `<i class="en" lang="en">${en}</i>` : "";
 }
 
 // ---------- Kopfzeile ----------
@@ -53,7 +60,7 @@ function renderMe() {
     el.innerHTML = `${me.avatar_url ? `<img src="${esc(me.avatar_url)}" alt="">` : ""}<span>${esc(me.display_name)}</span><button class="btn ghost" id="logout">Logout</button>`;
     $("#logout").onclick = async () => { await sb.auth.signOut(); location.hash = "#/"; location.reload(); };
   } else {
-    el.innerHTML = `<button class="btn" id="login">Mit Twitch einloggen</button>`;
+    el.innerHTML = `<button class="btn" id="login">Mit Twitch einloggen<i class="en" lang="en">Log in with Twitch</i></button>`;
     $("#login").onclick = login;
   }
 }
@@ -68,7 +75,7 @@ async function viewCollection(login) {
   if (login && (!me || login.toLowerCase() !== me.login)) {
     const r = await sb.from("viewers").select("*").eq("login", login.toLowerCase()).maybeSingle();
     owner = r.data; own = false;
-    if (!owner) { $("#view").innerHTML = `<p class="center muted">Zuschauer „${esc(login)}“ hat noch keine Karten.</p>`; return; }
+    if (!owner) { $("#view").innerHTML = `<p class="center muted">Zuschauer „${esc(login)}“ hat noch keine Karten.<i class="en" lang="en">This viewer doesn't have any cards yet.</i></p>`; return; }
   }
   const coll = owner ? await loadCollection(owner.twitch_id) : {};
   const visible = data.cards.filter((c) => !c.secret || coll[c.id]);
@@ -78,17 +85,17 @@ async function viewCollection(login) {
 
   let html = "";
   if (!owner) {
-    html += `<div class="login"><h2 style="margin-top:0">Deine Atlantis-Sammlung</h2><p class="muted">Logge dich mit Twitch ein, um deine Karten zu sehen. Karten ziehst du im Stream mit Kanalpunkten, Bits oder Sub-Geschenken.</p><button class="btn" data-login>Mit Twitch einloggen</button></div>`;
+    html += `<div class="login"><h2 style="margin-top:0">Deine Atlantis-Sammlung<i class="en" lang="en">Your Atlantis collection</i></h2><p class="muted">Logge dich mit Twitch ein, um deine Karten zu sehen. Karten ziehst du im Stream mit Kanalpunkten, Bits oder Sub-Geschenken.<i class="en" lang="en">Log in with Twitch to see your cards. You draw cards during the stream with channel points, bits or gifted subs.</i></p><button class="btn" data-login>Mit Twitch einloggen<i class="en" lang="en">Log in with Twitch</i></button></div>`;
   } else {
-    html += `<h2>${own ? "Meine Sammlung" : "Sammlung von " + esc(owner.display_name)}</h2>
-      <div class="stats"><div class="stat"><b>${owned.length} / ${data.cards.filter((c) => !c.secret && c.tier < 5).length}</b><span>verschiedene Karten</span></div>
-      <div class="stat"><b>${total}</b><span>Karten insgesamt</span></div>
+    html += `<h2>${own ? "Meine Sammlung" : "Sammlung von " + esc(owner.display_name)}<i class="en" lang="en">${own ? "My collection" : esc(owner.display_name) + "'s collection"}</i></h2>
+      <div class="stats"><div class="stat"><b>${owned.length} / ${data.cards.filter((c) => !c.secret && c.tier < 5).length}</b><span>verschiedene Karten<i class="en" lang="en">different cards</i></span></div>
+      <div class="stat"><b>${total}</b><span>Karten insgesamt<i class="en" lang="en">cards in total</i></span></div>
       ${[1, 2, 3, 4, 5].map((t) => `<div class="stat"><b>${visible.filter((c) => c.tier === t && coll[c.id]).length}</b><span>${TIERS[t]}</span></div>`).join("")}</div>`;
     if (own) {
-      html += `<h2>Aufwerten</h2><div class="upg">${[1, 2, 3].map((t) => `<div><b>${TIERS[t]} → ${TIERS[t + 1]}</b><p>${dupes(t)} Doppelte · 5 Doppelte ergeben 1 zufällige ${TIERS[t + 1]}-Karte. Deine erste Karte jeder Person bleibt.</p><button class="btn green" data-up="${t}" ${dupes(t) < 5 ? "disabled" : ""}>Aufwerten</button></div>`).join("")}</div>`;
+      html += `<h2>Aufwerten<i class="en" lang="en">Upgrade</i></h2><div class="upg">${[1, 2, 3].map((t) => `<div><b>${TIERS[t]} → ${TIERS[t + 1]}</b><p>${dupes(t)} Doppelte · 5 Doppelte ergeben 1 zufällige ${TIERS[t + 1]}-Karte. Deine erste Karte jeder Person bleibt.<i class="en" lang="en">${dupes(t)} duplicates · 5 duplicates make 1 random ${TIERS[t + 1]} card. You always keep your first card of each person.</i></p><button class="btn green" data-up="${t}" ${dupes(t) < 5 ? "disabled" : ""}>Aufwerten<i class="en" lang="en">Upgrade</i></button></div>`).join("")}</div>`;
     }
   }
-  html += `<div class="tabs">${["Alle", 1, 2, 3, 4, 5].map((t, i) => `<button data-t="${i ? t : 0}" class="${i ? "" : "on"}">${i ? TIERS[t] : "Alle"}</button>`).join("")}</div><div class="grid" id="grid"></div>`;
+  html += `<div class="tabs">${["Alle", 1, 2, 3, 4, 5].map((t, i) => `<button data-t="${i ? t : 0}" class="${i ? "" : "on"}">${i ? TIERS[t] : 'Alle <i class="en inl" lang="en">All</i>'}</button>`).join("")}</div><div class="grid" id="grid"></div>`;
   $("#view").innerHTML = html;
 
   const slot = (c) => {
@@ -98,8 +105,8 @@ async function viewCollection(login) {
   };
   const uniqueBlock = () => {
     const u = visible.filter((c) => c.tier === 5);
-    return `<div class="ublock"><h3 class="sec">Unique</h3><p class="muted">Einzigartige Karten, die es nur ein einziges Mal gibt (z. B. für Dreizack-Sieger) oder die geheim sind.</p>
-      <div class="row4">${u.map(slot).join("")}<div class="slot missing"><div class="cw">${backHTML()}</div><div class="lbl">Trident Champion · bald</div></div></div></div>`;
+    return `<div class="ublock"><h3 class="sec">Unique</h3><p class="muted">Einzigartige Karten, die es nur ein einziges Mal gibt (z. B. für Dreizack-Sieger) oder die geheim sind.<i class="en" lang="en">One-of-a-kind cards that exist only once (e.g. for trident winners) or that are secret.</i></p>
+      <div class="row4">${u.map(slot).join("")}<div class="slot missing"><div class="cw">${backHTML()}</div><div class="lbl">Trident Champion · bald <i class="en inl" lang="en">soon</i></div></div></div></div>`;
   };
   const draw = (t) => {
     const nr = (c) => data.persons[c.person_id]?.nr ?? 99;
@@ -129,31 +136,31 @@ async function viewCollection(login) {
   document.querySelectorAll("[data-up]").forEach((b) => b.onclick = async () => {
     b.disabled = true;
     const r = await sb.rpc("upgrade", { p_tier: +b.dataset.up });
-    if (r.error) { toast(r.error.message); b.disabled = false; return; }
+    if (r.error) { toast(esc(r.error.message) + errorEn(r.error.message)); b.disabled = false; return; }
     const card = data.cards.find((c) => c.id === r.data.card_id);
     await viewCollection();
     if (card) showCard(card);
-    toast("Neue " + TIERS[card?.tier] + "-Karte!");
+    toast(`Neue ${TIERS[card?.tier]}-Karte!<i class="en" lang="en">New ${TIERS[card?.tier]} card!</i>`);
   });
 }
 
 async function viewLeaderboard() {
   const r = await sb.from("leaderboard").select("*").order("score", { ascending: false }).limit(100);
   const rows = r.data || [];
-  $("#view").innerHTML = `<h2>Cardleader</h2><p class="muted">Punkte: Common 1 · Rare 3 · Epic 10 · Legendary 25 · Unique 50 (jede Karte zählt einmal). Klick auf einen Namen, um die Sammlung anzuschauen.</p>
-  ${rows.length ? `<table class="lb"><tr><th>#</th><th>Zuschauer</th><th>Karten</th><th>Punkte</th></tr>${rows.map((x, i) => `<tr><td>${i + 1}</td><td><a href="#/u/${esc(x.login)}">${x.avatar_url ? `<img src="${esc(x.avatar_url)}" alt="">` : ""}${esc(x.display_name)}</a></td><td>${x.unique_cards}</td><td><b>${x.score}</b></td></tr>`).join("")}</table>` : `<p class="muted">Noch hat niemand Karten. Das ändert sich ab Silvester!</p>`}`;
+  $("#view").innerHTML = `<h2>Cardleader</h2><p class="muted">Punkte: Common 1 · Rare 3 · Epic 10 · Legendary 25 · Unique 50 (jede Karte zählt einmal). Klick auf einen Namen, um die Sammlung anzuschauen.<i class="en" lang="en">Points: Common 1 · Rare 3 · Epic 10 · Legendary 25 · Unique 50 (each card counts once). Click a name to see that collection.</i></p>
+  ${rows.length ? `<table class="lb"><tr><th>#</th><th>Zuschauer<i class="en" lang="en">Viewer</i></th><th>Karten<i class="en" lang="en">Cards</i></th><th>Punkte<i class="en" lang="en">Points</i></th></tr>${rows.map((x, i) => `<tr><td>${i + 1}</td><td><a href="#/u/${esc(x.login)}">${x.avatar_url ? `<img src="${esc(x.avatar_url)}" alt="">` : ""}${esc(x.display_name)}</a></td><td>${x.unique_cards}</td><td><b>${x.score}</b></td></tr>`).join("")}</table>` : `<p class="muted">Noch hat niemand Karten. Das ändert sich ab Silvester!<i class="en" lang="en">Nobody has any cards yet. That changes on New Year's Eve!</i></p>`}`;
 }
 
 function viewInfo() {
-  $("#view").innerHTML = `<div class="info"><h2>So funktioniert's</h2><ul>
-  <li><b>Common</b>: 100 Kanalpunkte (max. 10 pro Stream)</li>
-  <li><b>Rare</b>: 250 Kanalpunkte (max. 5 pro Stream)</li>
+  $("#view").innerHTML = `<div class="info"><h2>So funktioniert's<i class="en" lang="en">How it works</i></h2><ul>
+  <li><b>Common</b>: 100 Kanalpunkte (max. 10 pro Stream)<i class="en" lang="en">100 channel points (max. 10 per stream)</i></li>
+  <li><b>Rare</b>: 250 Kanalpunkte (max. 5 pro Stream)<i class="en" lang="en">250 channel points (max. 5 per stream)</i></li>
   <li><b>Epic</b>: 100 Bits</li>
-  <li><b>Legendary</b>: 5 Sub-Geschenke</li>
-  <li>Bei jeder Ziehung hast du <b>5 % Chance</b> auf die nächsthöhere Stufe.</li>
-  <li><b>Aufwerten</b>: 5 Doppelte einer Stufe ergeben 1 zufällige Karte der nächsten Stufe. Deine erste Karte jeder Person bleibt immer.</li>
-  <li>Karten bleiben verdeckt, bis du sie gezogen hast. Es gibt auch <b>geheime Karten</b> …</li>
-  <li>Logge dich oben mit Twitch ein, um deine Sammlung zu sehen.</li></ul></div>`;
+  <li><b>Legendary</b>: 5 Sub-Geschenke<i class="en" lang="en">5 gifted subs</i></li>
+  <li>Bei jeder Ziehung hast du <b>5 % Chance</b> auf die nächsthöhere Stufe.<i class="en" lang="en">Every draw has a 5% chance to jump to the next higher tier.</i></li>
+  <li><b>Aufwerten</b>: 5 Doppelte einer Stufe ergeben 1 zufällige Karte der nächsten Stufe. Deine erste Karte jeder Person bleibt immer.<i class="en" lang="en">Upgrade: 5 duplicates of a tier make 1 random card of the next tier. You always keep your first card of each person.</i></li>
+  <li>Karten bleiben verdeckt, bis du sie gezogen hast. Es gibt auch <b>geheime Karten</b> …<i class="en" lang="en">Cards stay face down until you draw them. There are secret cards too …</i></li>
+  <li>Logge dich oben mit Twitch ein, um deine Sammlung zu sehen.<i class="en" lang="en">Log in with Twitch at the top to see your collection.</i></li></ul></div>`;
 }
 
 // Giin 22.12.: Startseite ist für alle Daedals Logbuch. Daedal sieht nur Logbuch und Rangliste (und darüber andere Sammlungen),
@@ -195,11 +202,11 @@ async function locked() {
 async function init() {
   if (await locked()) {
     document.querySelector("nav").style.visibility = "hidden";
-    $("#view").innerHTML = `<div class="center" style="padding:30px 10px"><p style="font-size:clamp(1rem,2.5vw,1.4rem);letter-spacing:.2em;text-transform:uppercase;color:#b9b9cc">Daedal Cards · bald hier</p>
-      <p class="muted">Die Sammlung öffnet am 31. Dezember um 19 Uhr im Silvesterstream auf <a href="https://twitch.tv/daedalcraft">twitch.tv/daedalcraft</a>.</p><p id="cd" style="font-size:28px;font-weight:800"></p></div>`;
+    $("#view").innerHTML = `<div class="center" style="padding:30px 10px"><p style="font-size:clamp(1rem,2.5vw,1.4rem);letter-spacing:.2em;text-transform:uppercase;color:#b9b9cc">Daedal Cards · bald hier<i class="en" lang="en">coming soon</i></p>
+      <p class="muted">Die Sammlung öffnet am 31. Dezember um 19 Uhr im Silvesterstream auf <a href="https://twitch.tv/daedalcraft">twitch.tv/daedalcraft</a>.<i class="en" lang="en">The collection opens on December 31 at 7 pm (Swiss time) during the New Year's Eve stream.</i></p><p id="cd" style="font-size:28px;font-weight:800"></p></div>`;
     const tick = () => {
       const s = Math.max(0, Math.floor((OPEN_AT - Date.now()) / 1000));
-      $("#cd").textContent = `${Math.floor(s / 86400)} Tage ${String(Math.floor(s / 3600) % 24).padStart(2, "0")}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      $("#cd").textContent = `${Math.floor(s / 86400)} Tage / days ${String(Math.floor(s / 3600) % 24).padStart(2, "0")}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
       if (!s) location.reload();
     };
     tick(); setInterval(tick, 1000);

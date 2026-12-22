@@ -52,3 +52,9 @@ footer{text-align:center;color:#6b7080;font-size:13px;padding:30px 10px}
 h3.sec{margin:16px 0 2px;letter-spacing:.08em;background:linear-gradient(90deg,#3cff8f,#e040fb);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px}
 @media (max-width:760px){.row4 .slot{--k:.19}.row4{gap:6px}.row4 .slot .lbl{width:80px;font-size:10px}}
 @media (max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.slot{--k:.33}.slot .lbl{width:138px}.hero img{height:auto}}
+/* Englisch unter dem deutschen Text */
+.en{display:block;font-style:italic;font-weight:400;font-size:.82em;line-height:1.3;opacity:.85;letter-spacing:normal;text-transform:none}
+.en.inl{display:inline}
+nav a{line-height:1.2;text-align:center}
+.btn .en{font-size:.78em}
+.info li{margin:10px 0}

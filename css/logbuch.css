@@ -52,3 +52,4 @@ body.logbook .hero{display:none}
 body.logbook main{padding-top:10px;padding-bottom:0}body.logbook footer{padding:14px 10px}
 @media(max-width:760px){body.logbook .top{position:static;gap:8px 12px}nav{flex:1 1 100%;flex-wrap:wrap}nav a{white-space:nowrap;padding:7px 8px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.leaf,.book,.lcard{transition:none}.face.cover span{animation:none}}
+@media(max-width:760px){.pg .cond{line-height:1.2}.pg .cond .en{line-height:1.15}}
