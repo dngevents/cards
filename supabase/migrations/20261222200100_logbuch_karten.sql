@@ -25,7 +25,7 @@ insert into public.log_defs (n, chapter, name, sub, de, kind, goals, unit, secre
   (26, 'c', 'Welcome Ashore', 'First-time chatters', 'Leute zum ersten Mal im Chat (gezählt seit 12.12.2026)', 'tier', '[10,50,100,250]', 'chatters', false, false),
   (27, 'c', 'Loyal Crew', 'Viewers with 50 streams watched', 'Zuschauer mit 50 gesehenen Streams', 'tier', '[5,10,25,50]', 'viewers', false, false),
   (28, 'c', 'Hype Tide', 'Hype Train level', 'Hype Train erreicht Level', 'tier', '[5,10,15,20]', 'level', false, false),
-  (29, 'c', 'Stream Together', 'Streams together with other streamers', 'Gemeinsame Streams mit anderen Streamern', 'tier', '[5,10,15,20]', 'streams', false, true),
+  (29, 'c', 'Stream Together', 'Streams together with other streamers', 'Gemeinsame Streams mit anderen Streamern', 'tier', '[5,10,15,20]', 'streams', false, false),
   (30, 'c', 'Pearl Hoarders', 'Channel points spent by everyone', 'Kanalpunkte ausgegeben (alle Zuschauer zusammen)', 'tier', '[50000,100000,250000,500000]', 'points', false, false),
   (61, 'c', 'VIP Lounge', 'VIPs in chat at the same time', 'VIPs gleichzeitig im Chat', 'tier', '[3,5,10,15]', 'VIPs', false, false),
   (31, 'k', 'First Card', 'First card of each rarity drawn', 'Erste Karte jeder Seltenheit gezogen', 'tier', '["Common","Rare","Epic","Legendary"]', '', false, false),
