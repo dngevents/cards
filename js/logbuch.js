@@ -1,6 +1,7 @@
 // Daedal's Logbook: das Buch auf der Website. Daten kommen fertig aus der Datenbank (logbook()),
 // geheime Karten stehen erst nach ihrer Freischaltung darin.
 import { TIERS, STAR, esc } from "./render.js";
+import { LOG_EN } from "./en.js";
 
 const SEASONS = ["Spring", "Summer", "Autumn", "Winter"], HOLIDAYS = ["Easter", "Summer Break", "Halloween", "Christmas"];
 const CHAPTERS = [
@@ -56,19 +57,19 @@ const cell = (a, k) => a.soon ? `<div class="cw">${back("Coming", "Soon")}</div>
 function pages(book) {
   const P = [], toc = [];
   const four = (cells) => `<div class="c4">${cells.join("")}</div>`;
-  const head = (c, title, text) => `<p class="chap">Chapter ${c[1]} · ${c[2]}</p><h3>${esc(title)}</h3><p class="cond">${esc(text)}</p>`;
+  const head = (c, title, text, en) => `<p class="chap">Chapter ${c[1]} · ${c[2]}</p><h3>${esc(title)}</h3><p class="cond">${esc(text)}${en ? `<i class="en" lang="en">${esc(en)}</i>` : ""}</p>`;
   for (const c of CHAPTERS) {
     const items = book.items.filter((a) => a.chapter === c[0] || (a.secret && c[0] === "g"));
     const own = items.filter((a) => !a.secret);
     toc.push({ c, at: P.length + 2 });
     const goals = (a) => (a.kind === "tier" && typeof a.goals[0] === "number" ? ` (${a.goals.map(num).join(" / ")})` : "");
-    for (const a of own.filter((a) => a.kind !== "uniq")) P.push({ n: a.n, html: head(c, a.name, a.de + goals(a)) + four([1, 2, 3, 4].map((k) => cell(a, k))) });
+    for (const a of own.filter((a) => a.kind !== "uniq")) P.push({ n: a.n, html: head(c, a.name, a.de + goals(a), LOG_EN[a.n]) + four([1, 2, 3, 4].map((k) => cell(a, k))) });
     const uniq = own.flatMap((a) => (a.kind === "uniq" ? [[a, 1]] : a.kind === "season" ? [[a, 5]] : []));
     for (let i = 0; i < uniq.length; i += 4) P.push({ n: uniq[i][0].n, html: head(c, "Unique", c[3]) + four(uniq.slice(i, i + 4).map(([a, k]) => cell(a, k))) });
     if (c[0] === "g") {
       const found = items.filter((a) => a.secret).sort((a, b) => (b.n === 62) - (a.n === 62) || a.unlocked[1].localeCompare(b.unlocked[1]));
       const cells = [...found.map((a) => cell(a, 1)), ...Array(book.secrets_left).fill(`<div class="cw">${back("Secret", "Achievement")}</div>`)];
-      for (let i = 0; i < cells.length; i += 4) P.push({ n: found[i]?.n, secret: true, html: head(c, "Hidden cards", "Bleiben verdeckt, bis sie passieren.") + four(cells.slice(i, i + 4)) });
+      for (let i = 0; i < cells.length; i += 4) P.push({ n: found[i]?.n, secret: true, html: head(c, "Hidden cards", "Bleiben verdeckt, bis sie passieren.", "Stay hidden until they happen.") + four(cells.slice(i, i + 4)) });
     }
   }
   const all = book.items.filter((a) => !a.soon);
@@ -108,7 +109,7 @@ export async function viewLogbook({ sb, me, view, zoom, toast }) {
   const load = async () => (await sb.rpc("logbook")).data;
   let book = await load();
   if (!document.body.classList.contains("logbook")) return; // inzwischen weggeklickt
-  if (!book?.open) { view.innerHTML = `<p class="center muted">Das Logbuch ist gerade nicht erreichbar. Bitte später nochmals versuchen.</p>`; return; }
+  if (!book?.open) { view.innerHTML = `<p class="center muted">Das Logbuch ist gerade nicht erreichbar. Bitte später nochmals versuchen.<i class="en" lang="en">The logbook can't be reached right now. Please try again later.</i></p>`; return; }
 
   let first = false;
   if (me && !book.started) { // nur beim Kanal-Konto und nur live wirksam, prüft der Server
@@ -138,7 +139,7 @@ export async function viewLogbook({ sb, me, view, zoom, toast }) {
     single = innerWidth < 760;
     const h = innerHeight - (single ? 110 : 190);
     const w = Math.max(250, Math.min(single ? innerWidth - 24 : (innerWidth - 60) / 2, h / 1.36, 620));
-    stage.style.setProperty("--w", w + "px"); stage.style.setProperty("--k", ((w * 0.35) / 420).toFixed(4));
+    stage.style.setProperty("--w", w + "px"); stage.style.setProperty("--k", ((w * 0.335) / 420).toFixed(4));
     stage.classList.toggle("single", single);
     if (single) return draw(true);
     stage.innerHTML = `<div class="book">${Array.from({ length: leaves() }, (_, i) => `<div class="leaf">${face(P[2 * i], 2 * i, "front")}${face(P[2 * i + 1], 2 * i + 1, "rear")}</div>`).join("")}</div>`;
@@ -189,7 +190,7 @@ export async function viewLogbook({ sb, me, view, zoom, toast }) {
     const i = P.findIndex((p) => p.secret), a = book.items.find((x) => x.n === 62);
     await loadSecrets();
     setTimeout(() => go(i), 700);
-    if (a) setTimeout(() => { show(a, 1); toast("Erste Logbuch-Karte freigeschaltet!"); }, 2200);
+    if (a) setTimeout(() => { show(a, 1); toast('Erste Logbuch-Karte freigeschaltet!<i class="en" lang="en">First logbook card unlocked!</i>'); }, 2200);
   };
   build(); loadSecrets();
   if (first) reveal();
