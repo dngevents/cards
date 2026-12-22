@@ -50,5 +50,5 @@ body.logbook .hero{display:none}
 .lbbtn{min-width:44px;height:44px;border-radius:10px;border:2px solid #b8913f;background:linear-gradient(180deg,#5a3118,#2f180b);color:#f6e2a8;font-size:22px;line-height:1;cursor:pointer}
 .lbbtn:disabled{opacity:.35;cursor:default}
 body.logbook main{padding-top:10px;padding-bottom:0}body.logbook footer{padding:14px 10px}
-@media(max-width:760px){body.logbook .top{position:static;gap:8px 12px}nav a{white-space:nowrap;padding:7px 9px}}
+@media(max-width:760px){body.logbook .top{position:static;gap:8px 12px}nav{flex:1 1 100%;flex-wrap:wrap}nav a{white-space:nowrap;padding:7px 8px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.leaf,.book,.lcard{transition:none}.face.cover span{animation:none}}
