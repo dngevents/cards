@@ -41,7 +41,7 @@ export function logCard(a, k) {
   const sub = a.kind === "holiday" ? "Holiday Haul · live on " + HOLIDAYS[k - 1] : a.kind === "season" && k < 5 ? "Ten streams in " + SEASONS[k - 1].toLowerCase() : a.sub;
   return `<div class="card logc t${t}${open ? "" : " locked"}"><div class="in">
     <div class="head"><div class="num">${nr(a.n)}</div><div class="set">YEAR OF ATLANTIS<small>Achievement Card · 2027</small></div><div class="emb"><img src="img/trident.png" alt=""></div></div>
-    <div class="pic"><img ${a.secret ? `data-secret="${a.n}"` : ""} src="${esc(imgOf(a, k))}" alt="" loading="lazy">${open ? "" : `<div class="lk"><span>LOCKED</span></div>`}</div>
+    <div class="pic"><img ${a.secret ? `data-secret="${a.n}"` : ""} src="${esc(open ? imgOf(a, k) : `img/logbuch/grau/${a.n}-${k}.jpg`)}" alt="" loading="lazy">${open ? "" : `<div class="lk"><span>LOCKED</span></div>`}</div>
     <div class="name chrome">${esc(logName(a, k))}</div><div class="sub">${esc(sub)}</div>
     <table>${rows(a, k).map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(num(r[1]))}</td></tr>`).join("")}</table>
     <div class="foot"><span>cards.daedalcraft.com</span><span>Daedal's Logbook</span></div>

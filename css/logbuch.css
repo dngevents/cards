@@ -37,8 +37,8 @@ body.logbook .hero{display:none}
 /* Achievement-Karte: wie die Personenkarten, dazu Nummer und LOCKED */
 .logc .set{padding-left:0}
 .logc .pic{position:relative}.logc .pic img{object-position:50% 40%}
-.logc.locked .pic img{filter:grayscale(1) brightness(.5)}.logc.locked .name{opacity:.75}
-.logc .lk{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,10,16,.35)}
+.logc.locked .name{opacity:.75}
+.logc .lk{position:absolute;inset:0;display:grid;place-items:center;}
 .logc .lk span{font:800 22px Rubik,sans-serif;letter-spacing:6px;color:#fff;background:rgba(0,0,0,.55);padding:6px 12px 6px 18px;border-radius:8px;border:1.5px solid var(--l)}
 .lbstage .card{box-shadow:0 14px 30px rgba(60,35,10,.5)}
 .lbstage .card,.lbstage .card::after,.lbstage .card .in::before{animation:none!important}
