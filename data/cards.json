@@ -248,6 +248,13 @@
    "name": "Kleine Hexe",
    "subtitle": null,
    "twitch_login": "kleinehexe1975"
+  },
+  {
+   "id": "staenkerliese",
+   "nr": 37,
+   "name": "Stänkerliese",
+   "subtitle": "Herr Graf",
+   "twitch_login": "staenkerliese84"
   }
  ],
  "cards": [
@@ -1124,6 +1131,30 @@
    "person_id": "kleine-hexe",
    "tier": 4,
    "image": "img/cards/kleine-hexe-4.jpg"
+  },
+  {
+   "id": "staenkerliese-1",
+   "person_id": "staenkerliese",
+   "tier": 1,
+   "image": "img/cards/staenkerliese-1.jpg"
+  },
+  {
+   "id": "staenkerliese-2",
+   "person_id": "staenkerliese",
+   "tier": 2,
+   "image": "img/cards/staenkerliese-2.jpg"
+  },
+  {
+   "id": "staenkerliese-3",
+   "person_id": "staenkerliese",
+   "tier": 3,
+   "image": "img/cards/staenkerliese-3.jpg"
+  },
+  {
+   "id": "staenkerliese-4",
+   "person_id": "staenkerliese",
+   "tier": 4,
+   "image": "img/cards/staenkerliese-4.jpg"
   }
  ]
 }
