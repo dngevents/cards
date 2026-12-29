@@ -8,6 +8,11 @@ const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("de-CH"));
 export const STATS_SELECT = "login, viewer_stats(follower_since, sub_months), viewer_stats_year(year, watch_minutes, chat_messages, streams, raids)";
 export const cardStats = (r) => ({ ...(r.viewer_stats || {}), year: (r.viewer_stats_year || []).find((y) => y.year === 2027) || {} });
 
+// Werte auf Spezialkarten ohne Person (Karten-ID -> Zeilen)
+const SPECIAL_ROWS = {
+  "gemeinsam-ins-jahr": [["Event", "New Year's Eve 2026"], ["Place", "Daedal's Twitch stream"], ["At midnight", "I was there!"]],
+};
+
 // data = { persons: {id: person}, stats: {login: cardStats} }
 export function cardHTML(card, data) {
 
@@ -23,7 +28,7 @@ export function cardHTML(card, data) {
     ["Raids 2027", st ? fmt(st.year.raids || 0) : "–"],
     ["Follower since", st?.follower_since ? new Date(st.follower_since).getFullYear() : "–"],
     ["Sub months", fmt(st?.sub_months)],
-  ] : [["Special card", ""], ["", ""], ["", ""]];
+  ] : SPECIAL_ROWS[card.id] || [["Special card", ""], ["", ""], ["", ""]];
   if (p?.memorial) rows.forEach((r) => (r[1] = "∞"));
   return `<div class="card t${card.tier}"><div class="in">
     <div class="head"><div class="set">YEAR OF ATLANTIS<small>${p ? "Viewer Card" : "Special Card"} · 2027</small></div><div class="emb"><img src="img/trident.png" alt=""></div></div>
