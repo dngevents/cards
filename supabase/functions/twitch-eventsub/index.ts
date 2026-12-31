@@ -48,9 +48,9 @@ async function announce(name: string, res: { card_id: string; bumped: boolean; i
   console.log("[gezogen]", name, res.card_id, res.bumped ? "bumped" : "", res.is_new ? "neu" : "");
 }
 
-// Bis 31.12.2026, 19:00 Schweizer Zeit wird NICHTS gezogen (Giin 13.12., vorgezogen 21.12.),
+// Bis 31.12.2026, 18:45 Schweizer Zeit wird NICHTS gezogen (Giin 13.12., vorgezogen 21.12. und 31.12.),
 // ausser ein Mod schaltet am 31.12. ab 10:05 mit "!freischalten atlantis" früher frei (Giin 22.12.)
-const OPEN = Date.UTC(2026, 11, 31, 18, 0), EARLY = Date.UTC(2026, 11, 31, 9, 5);
+const OPEN = Date.UTC(2026, 11, 31, 17, 45), EARLY = Date.UTC(2026, 11, 31, 9, 5);
 let opened = false;
 async function isOpen() {
   if (opened || Date.now() >= OPEN) return true;
