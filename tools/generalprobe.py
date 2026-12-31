@@ -163,7 +163,9 @@ def main():
     # 7) Logbuch: vor der Freischaltung zu, Auswertung läuft fehlerfrei (Probelauf wird komplett zurückgerollt)
     H = {"apikey": os.environ["PUBLIC_KEY"], "Content-Type": "application/json"}
     jetzt = datetime.datetime.now(datetime.timezone.utc)
-    offen = jetzt >= datetime.datetime(2026, 12, 31, 18, tzinfo=datetime.timezone.utc) or bool(sql("select 1 from internal where key = 'open_at'"))
+    offen = jetzt >= datetime.datetime(2026, 12, 31, 17, 45, tzinfo=datetime.timezone.utc) or bool(sql("select 1 from internal where key = 'open_at'"))
+    ab = sql("select to_char(log_open_at() at time zone 'Europe/Zurich', 'YYYY-MM-DD HH24:MI') t")[0]["t"]
+    check("Freischaltung 31.12., 18:45 Zürich", ab == "2026-12-31 18:45" or offen, ab)
     st, body = http(f"https://{REF}.supabase.co/rest/v1/rpc/site_open", b"{}", H, "POST")
     check("Website und Overlay " + ("offen" if offen else "gesperrt"), st == 200 and json.loads(body) == offen, f"{st} {body[:80]}")
     st, body = http(f"https://{REF}.supabase.co/rest/v1/rpc/unlock_all", b'{"p_who":"probe"}', H, "POST")

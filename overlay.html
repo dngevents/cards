@@ -62,9 +62,9 @@ canvas#fx{position:fixed;inset:0;pointer-events:none}
 <body><canvas id="fx"></canvas><div id="flash"></div><div id="stage"></div><div id="ach"></div>
 <script src="js/vendor/supabase-2.120.0.js"></script>
 <script>
-// Gesperrt bis zur Freischaltung 31.12.2026, 19:00 Zürich (Giin 21.12.): vorher zeigt das Overlay NICHTS an.
+// Gesperrt bis zur Freischaltung 31.12.2026, 18:45 Zürich (Giin 31.12.): vorher zeigt das Overlay NICHTS an.
 // Früher nur mit dem Mod-Befehl "!freischalten atlantis" (ab 31.12., 10:05): alle 15 s beim Server nachfragen, dann neu laden.
-const OPEN_AT = Date.UTC(2026, 11, 31, 18, 0), EARLY_AT = Date.UTC(2026, 11, 31, 9, 5);
+const OPEN_AT = Date.UTC(2026, 11, 31, 17, 45), EARLY_AT = Date.UTC(2026, 11, 31, 9, 5);
 if (Date.now() < OPEN_AT && !(Date.now() >= EARLY_AT && sessionStorage.getItem("offen") === "1")) {
   setTimeout(() => location.reload(), OPEN_AT + 5000 - Date.now());
   const ask = async () => {

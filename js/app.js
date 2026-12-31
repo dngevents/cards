@@ -186,9 +186,9 @@ async function route() {
   location.hash = "#/";
 }
 
-// Gesperrt bis 31.12.2026, 19:00 Schweizer Zeit (Giin 21.12.). Vorschau: ?vorschau=atlantis
+// Gesperrt bis 31.12.2026, 18:45 Schweizer Zeit (Giin 31.12.). Vorschau: ?vorschau=atlantis
 // Früher offen nur mit dem Mod-Befehl "!freischalten atlantis" (wirkt ab 31.12., 10:05), den Stand kennt der Server.
-const OPEN_AT = Date.parse("2026-12-31T18:00:00Z"), EARLY_AT = Date.parse("2026-12-31T09:05:00Z");
+const OPEN_AT = Date.parse("2026-12-31T17:45:00Z"), EARLY_AT = Date.parse("2026-12-31T09:05:00Z");
 async function locked() {
   const q = new URLSearchParams(location.search);
   if (q.get("vorschau") === "atlantis") localStorage.setItem("dc_preview", "1");
@@ -204,7 +204,7 @@ async function init() {
   if (await locked()) {
     document.querySelector("nav").style.visibility = "hidden";
     $("#view").innerHTML = `<div class="center" style="padding:30px 10px"><p style="font-size:clamp(1rem,2.5vw,1.4rem);letter-spacing:.2em;text-transform:uppercase;color:#b9b9cc">Daedal Cards · bald hier<i class="en" lang="en">coming soon</i></p>
-      <p class="muted">Die Sammlung öffnet am 31. Dezember um 19 Uhr im Silvesterstream auf <a href="https://twitch.tv/daedalcraft">twitch.tv/daedalcraft</a>.<i class="en" lang="en">The collection opens on December 31 at 7 pm (Swiss time) during the New Year's Eve stream.</i></p><p id="cd" style="font-size:28px;font-weight:800"></p></div>`;
+      <p class="muted">Die Sammlung öffnet am 31. Dezember um 18:45 Uhr im Silvesterstream auf <a href="https://twitch.tv/daedalcraft">twitch.tv/daedalcraft</a>.<i class="en" lang="en">The collection opens on December 31 at 6:45 pm (Swiss time) during the New Year's Eve stream.</i></p><p id="cd" style="font-size:28px;font-weight:800"></p></div>`;
     const tick = () => {
       const s = Math.max(0, Math.floor((OPEN_AT - Date.now()) / 1000));
       $("#cd").textContent = `${Math.floor(s / 86400)} Tage / days ${String(Math.floor(s / 3600) % 24).padStart(2, "0")}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
