@@ -79,7 +79,7 @@ if (Date.now() < OPEN_AT && !(Date.now() >= EARLY_AT && sessionStorage.getItem("
 </script>
 <script type="module">
 import { SUPABASE_URL, SUPABASE_KEY } from "./js/config.js";
-import { TIERS, esc, cardHTML, backHTML, STATS_SELECT, cardStats } from "./js/render.js";
+import { TIERS, esc, cardHTML, backHTML, STATS_SELECT, cardStats, loadStreamMinutes } from "./js/render.js";
 import { logName, tierOf } from "./js/logbuch.js";
 const q = new URLSearchParams(location.search);
 const K = +(q.get("size") || 0.85), HOLD = +(q.get("hold") || 4) * 1000;
@@ -90,7 +90,8 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const data = { persons: {}, stats: {}, cards: {} };
 async function load() {
-  const [p, c] = await Promise.all([sb.from("persons").select("*"), sb.from("cards").select("*")]);
+  const [p, c, min] = await Promise.all([sb.from("persons").select("*"), sb.from("cards").select("*"), loadStreamMinutes(sb)]);
+  data.streamMinutes = min;
   for (const x of p.data || []) data.persons[x.id] = x;
   for (const x of c.data || []) data.cards[x.id] = x;
   const logins = Object.values(data.persons).map((x) => x.twitch_login).filter(Boolean);

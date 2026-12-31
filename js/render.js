@@ -13,7 +13,16 @@ const SPECIAL_ROWS = {
   "gemeinsam-ins-jahr": [["Event", "New Year's Eve 2026"], ["Place", "Daedal's Twitch stream"], ["At midnight", "I was there!"]],
 };
 
-// data = { persons: {id: person}, stats: {login: cardStats} }
+// Daedal ist der Streamer: eigene Zeilen und Streamzeit statt Zuschauerwerten
+const STREAMER = "daedal";
+const streamerRows = (min) => [
+  ["Role", "Streamer"], ["Twitch", "daedalcraft"],
+  ["Stream time 2027", min == null ? "–" : fmt(Math.round(min / 60)) + " h"],
+  ["Set", "Year of Atlantis"],
+];
+export const loadStreamMinutes = async (sb) => (await sb.rpc("stream_minutes", { p_year: 2027 })).data ?? null;
+
+// data = { persons: {id: person}, stats: {login: cardStats}, streamMinutes }
 export function cardHTML(card, data) {
 
   const p = card.person_id ? data.persons[card.person_id] : null;
@@ -21,7 +30,7 @@ export function cardHTML(card, data) {
   const sub = p ? p.subtitle : card.subtitle;
   const nr = p ? "V/" + String(p.nr).padStart(2, "0") : "★";
   const st = p && p.twitch_login ? data.stats[p.twitch_login] : null;
-  const rows = p ? [
+  const rows = p?.id === STREAMER ? streamerRows(data.streamMinutes) : p ? [
     ["Watchtime 2027", st ? Math.round((st.year.watch_minutes || 0) / 60) + " h" : "–"],
     ["Chat messages 2027", st ? fmt(st.year.chat_messages || 0) : "–"],
     ["Streams 2027", st ? fmt(st.year.streams || 0) : "–"],
@@ -31,7 +40,7 @@ export function cardHTML(card, data) {
   ] : SPECIAL_ROWS[card.id] || [["Special card", ""], ["", ""], ["", ""]];
   if (p?.memorial) rows.forEach((r) => (r[1] = "∞"));
   return `<div class="card t${card.tier}"><div class="in">
-    <div class="head"><div class="set">YEAR OF ATLANTIS<small>${p ? "Viewer Card" : "Special Card"} · 2027</small></div><div class="emb"><img src="img/trident.png" alt=""></div></div>
+    <div class="head"><div class="set">YEAR OF ATLANTIS<small>${p ? (p.id === STREAMER ? "Streamer Card" : "Viewer Card") : "Special Card"} · 2027</small></div><div class="emb"><img src="img/trident.png" alt=""></div></div>
     <div class="pic"><img src="${esc(card.image)}" alt="${esc(name)}" loading="lazy"></div>
     <div class="name chrome">${esc(name)}</div><div class="sub">${esc(sub || "")}</div>
     <table>${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>
