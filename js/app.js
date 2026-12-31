@@ -1,7 +1,7 @@
 const { createClient } = window.supabase;
 import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
 import { viewLogbook, leaveLogbook } from "./logbuch.js";
-import { TIERS, esc, cardHTML as renderCard, backHTML, STATS_SELECT, cardStats } from "./render.js";
+import { TIERS, esc, cardHTML as renderCard, backHTML, STATS_SELECT, cardStats, loadStreamMinutes } from "./render.js";
 const cardHTML = (c) => renderCard(c, data);
 
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -12,9 +12,10 @@ let session = null, me = null, data = null;
 // ---------- Daten ----------
 async function loadBase() {
   if (data) return data;
-  const [p, c] = await Promise.all([
+  const [p, c, streamMinutes] = await Promise.all([
     sb.from("persons").select("*").order("nr"),
     sb.from("cards").select("*").order("tier"),
+    loadStreamMinutes(sb),
   ]);
   const persons = Object.fromEntries((p.data || []).map((x) => [x.id, x]));
   const logins = (p.data || []).map((x) => x.twitch_login).filter(Boolean);
@@ -23,7 +24,7 @@ async function loadBase() {
     const v = await sb.from("viewers").select(STATS_SELECT).in("login", logins);
     for (const r of v.data || []) stats[r.login] = cardStats(r);
   }
-  data = { persons, cards: c.data || [], stats };
+  data = { persons, cards: c.data || [], stats, streamMinutes };
   return data;
 }
 

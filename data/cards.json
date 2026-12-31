@@ -255,6 +255,12 @@
    "name": "Stänkerliese",
    "subtitle": "Herr Graf",
    "twitch_login": "staenkerliese84"
+  },
+  {
+   "id": "daedal",
+   "nr": -1,
+   "name": "Daedal",
+   "subtitle": null
   }
  ],
  "cards": [
@@ -1155,6 +1161,30 @@
    "person_id": "staenkerliese",
    "tier": 4,
    "image": "img/cards/staenkerliese-4.jpg"
+  },
+  {
+   "id": "daedal-1",
+   "person_id": "daedal",
+   "tier": 1,
+   "image": "img/cards/daedal-1.jpg"
+  },
+  {
+   "id": "daedal-2",
+   "person_id": "daedal",
+   "tier": 2,
+   "image": "img/cards/daedal-2.jpg"
+  },
+  {
+   "id": "daedal-3",
+   "person_id": "daedal",
+   "tier": 3,
+   "image": "img/cards/daedal-3.jpg"
+  },
+  {
+   "id": "daedal-4",
+   "person_id": "daedal",
+   "tier": 4,
+   "image": "img/cards/daedal-4.jpg"
   }
  ]
 }
