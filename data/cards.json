@@ -1091,6 +1091,16 @@
    "drawable": false
   },
   {
+   "id": "jahreswechsel-riff",
+   "person_id": null,
+   "tier": 5,
+   "title": "New Year at the Reef",
+   "subtitle": "31.12.2026 → 01.01.2027",
+   "image": "img/riff-neujahr.jpg",
+   "secret": true,
+   "drawable": false
+  },
+  {
    "id": "gergbonk-1",
    "person_id": "gergbonk",
    "tier": 1,

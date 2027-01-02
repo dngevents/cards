@@ -11,6 +11,7 @@ export const cardStats = (r) => ({ ...(r.viewer_stats || {}), year: (r.viewer_st
 // Werte auf Spezialkarten ohne Person (Karten-ID -> Zeilen)
 const SPECIAL_ROWS = {
   "gemeinsam-ins-jahr": [["Event", "New Year's Eve 2026"], ["Place", "Daedal's Twitch stream"], ["At midnight", "I was there!"]],
+  "jahreswechsel-riff": [["Server", "Daedals Riff"], ["Midnight", "00:00"], ["Players at the reef", "?"]],
 };
 
 // Daedal ist der Streamer: eigene Zeilen und Streamzeit statt Zuschauerwerten
