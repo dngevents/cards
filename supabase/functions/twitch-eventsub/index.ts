@@ -141,7 +141,7 @@ async function handle(type: string, e: any) {
       return;
     case "channel.hype_train.progress":
     case "channel.hype_train.end":
-      await logEvent("hype", e.level ?? 1, e.id, null); // who_id = Hype Train, damit jeder nur einmal zählt
+      await logEvent("hype", e.level ?? 1, e.id, e.type ?? null); // who_id = Hype Train, damit jeder nur einmal zählt
       return;
     case "channel.shared_chat.begin":
       await logShared();
